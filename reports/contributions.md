@@ -2,7 +2,23 @@
 
 Команда: **tony2phones**.
 
-| Участник | Email | GitHub | Статья и claims | Компонент кода | Независимая проверка | Файлы или коммиты |
-| --- | --- | --- | --- | --- | --- | --- |
-| Горошко Егор | e.goroshko@innopolis.university | w1ngedshadow | SAM2Act; claims: TODO | TODO | TODO | TODO |
-| Багдалов Камиль | k.bagdalov@innopolis.university | TODO | LIBERO-Plus; claims: TODO | TODO | TODO | TODO |
+| Участник | Email | GitHub | Статья — № в списке преподавателя |
+| --- | --- | --- | --- |
+| Горошко Егор | e.goroshko@innopolis.university | [w1ngedshadow](https://github.com/w1ngedshadow) | № 137 — SAM2Act |
+| Багдалов Камиль | k.bagdalov@innopolis.university | [ext11n](https://github.com/ext11n) | № 2 — LIBERO-Plus |
+
+## Распределение работы
+
+| Участник | Запланированный компонент кода | Запланированная независимая проверка |
+| --- | --- | --- |
+| Горошко Егор | `src/agent.py`: verification и отдельный self-check; `src/validation.py`: проверка форматов и ссылок | Claims Камиля по LIBERO-Plus |
+| Багдалов Камиль | `src/paper_loader.py`: загрузка статьи; `src/retrieval.py`: поиск evidence; `src/baseline.py`: однопроходный LLM-baseline | Claims Егора по SAM2Act |
+
+Каждый подготавливает полный текст своей статьи, выбирает минимум 6 claims, выполняет ручную разметку без LLM и проверяет ответы baseline и агента с фиксацией исправлений и времени.
+
+Совместно: единый запуск, согласование итоговой разметки, метрики, устойчивость, отчёт и защита. Настройка выполняется на LIBERO-Plus; SAM2Act остаётся контрольной статьёй.
+
+## Выполненный вклад
+
+- Горошко Егор — ID claims, выполненные проверки, файлы и коммиты: TODO.
+- Багдалов Камиль — ID claims, выполненные проверки, файлы и коммиты: TODO.
