@@ -2,10 +2,10 @@
 
 Команда: **tony2phones**.
 
-| Участник | Email | GitHub | Статья — № в списке преподавателя |
+| Участник | Email | GitHub | Статья — № в списке |
 | --- | --- | --- | --- |
 | Горошко Егор | e.goroshko@innopolis.university | [w1ngedshadow](https://github.com/w1ngedshadow) | № 137 — SAM2Act |
-| Багдалов Камиль | k.bagdalov@innopolis.university | [ext11n](https://github.com/ext11n) | № 2 — LIBERO-Plus |
+| Багдалов Камиль | k.bagdalov@innopolis.university | [ext11n7](https://github.com/ext11n7) | № 2 — LIBERO-Plus |
 
 ## Распределение работы
 
