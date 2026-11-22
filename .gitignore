@@ -9,9 +9,23 @@ venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.idea/
+.vscode/
 .DS_Store
-# Local runtime logs and generated predictions (keep folder via .gitkeep)
-logs/*.json
-logs/*.jsonl
+# Local downloads and temporary reference snapshots
+/tmp/
+/docs/source/
+/docs/reference/
+/docs/local/
+/PROJECT_CONTEXT.txt
+/PROJECT_PLAN.txt
+/COLLABORATION.md
+*.log
+# Generated outputs; final predictions belong in data/submission/
 outputs/*.json
 outputs/*.jsonl
+# Experiment logs in logs/ are part of the submission and stay versioned.
