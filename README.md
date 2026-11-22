@@ -4,7 +4,7 @@
 
 ## Статьи
 
-| Статья — № в списке преподавателя | Участник | Использование | Планируемый минимум claims |
+| Статья — № в списке | Участник | Использование | Планируемый минимум claims |
 | --- | --- | --- | --- |
 | [№ 2 — LIBERO-Plus, CVPR 2026](https://openaccess.thecvf.com/content/CVPR2026/html/Fei_LIBERO-Plus_A_Progressive_Robustness_Benchmark_for_Visual-Language-Action_Models_CVPR_2026_paper.html) | Багдалов Камиль | Разработка и настройка | 6 |
 | [№ 137 — SAM2Act, ICML 2025](https://proceedings.mlr.press/v267/fang25c.html) | Горошко Егор | Контрольная оценка без настройки | 6 |
