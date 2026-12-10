@@ -1,15 +1,11 @@
 """Проверка одного утверждения по полному тексту статьи."""
 
 import json
-import re
-from collections import Counter
-from math import log
 
+from src.retrieval import TOP_K, rank_blocks
 from src.validation import ROOT, validate_record
 
 
-TOP_K = 8
-STOP_WORDS = set("a an and are as at by for from in is of on or the to was were with".split())
 PLAN = """Break the claim into concrete checks: methods, datasets, metrics, values,
 comparisons and scope where relevant. Suggest search terms in the paper's language,
 including names and synonyms. Do not decide the verdict yet. Return a JSON object
@@ -30,28 +26,6 @@ Independently re-read the candidate blocks, then check every citation, number an
 conclusion in the draft. Correct any errors, or keep the supported prediction.
 Return JSON with prediction (matching prediction_schema) and review_note (one short
 sentence stating what you corrected or confirmed and why)."""
-
-
-def _terms(text):
-    # Сохраняем названия вроде Model2 и числа вроде 82.0 как отдельные термы.
-    return set(re.findall(r"[^\W_]+(?:[.,][^\W_]+)*", text.casefold())) - STOP_WORDS
-
-
-def rank_blocks(query, blocks, top_k=TOP_K):
-    """Ранжирует все блоки по совпадениям, давая редким словам больший вес."""
-    wanted = _terms(query)
-    matches = [
-        wanted & _terms(" ".join(block.get(key, "") for key in ("section", "label", "text")))
-        for block in blocks
-    ]
-    frequency = Counter(term for terms in matches for term in terms)
-    weights = {term: log(1 + len(blocks) / count) for term, count in frequency.items()}
-    ranked = []
-    for block, terms in zip(blocks, matches):
-        if terms:
-            score = sum(weights[term] for term in sorted(terms))
-            ranked.append({**block, "score": round(score, 4)})
-    return sorted(ranked, key=lambda block: (-block["score"], block["bid"]))[:top_k]
 
 
 def check_claim(record, paper, ask, log_step):

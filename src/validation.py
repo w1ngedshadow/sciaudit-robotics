@@ -6,6 +6,8 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
+from src.paper_loader import decode_json, load_paper
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMAS = {
@@ -23,22 +25,11 @@ def _validator(kind):
     return Draft202012Validator(json.loads(schema.read_text(encoding="utf-8")))
 
 
-def _reject_constant(value):
-    raise ValueError(f"{value} не является числом в формате JSON")
-
-
 def validate_record(record, kind, location):
     """Проверяет один объект по проектной JSON-схеме."""
     error = next(_validator(kind).iter_errors(record), None)
     if error is not None:
         raise ValueError(f"{location}, поле {error.json_path}: {error.message}")
-
-
-def _decode(text, location):
-    try:
-        return json.loads(text, parse_constant=_reject_constant)
-    except ValueError as exc:
-        raise ValueError(f"{location}: ошибка JSON: {exc}") from exc
 
 
 def read_jsonl(path):
@@ -49,7 +40,7 @@ def read_jsonl(path):
             if not line.strip():
                 continue
             location = f"{path}:{line_number}"
-            record = _decode(line, location)
+            record = decode_json(line, location)
             if not isinstance(record, dict):
                 raise ValueError(f"{location}: ожидается объект JSON")
             count += 1
@@ -74,14 +65,8 @@ def record_index(path, kind):
 
 
 def read_paper(path):
-    paper = _decode(path.read_text(encoding="utf-8-sig"), path)
+    paper = load_paper(path)
     validate_record(paper, "paper", path)
-    bids = set()
-    for block in paper["blocks"]:
-        bid = block["bid"]
-        if bid in bids:
-            raise ValueError(f"{path}: повторный bid {bid}")
-        bids.add(bid)
     return paper
 
 

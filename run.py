@@ -92,7 +92,8 @@ def run_method(method, input_path, output_path, log_dir, resume_log=None):
         "input_sha256": digest(records),
         "papers_sha256": {path: fingerprints[(ROOT / path).resolve()] for path in article_paths},
     }
-    sources = ["run.py", "src/agent.py", "src/llm.py", "src/validation.py", "schemas/prediction.schema.json"]
+    sources = ["run.py", "src/agent.py", "src/llm.py", "src/validation.py", "src/paper_loader.py",
+               "src/retrieval.py", "schemas/prediction.schema.json"]
     if method == "agent":
         settings.update(top_k=TOP_K, prompts={"analysis": PLAN, "verification": VERIFY, "self_check": REVIEW})
         predict = check_claim
