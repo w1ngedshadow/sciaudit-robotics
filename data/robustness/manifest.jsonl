@@ -1,0 +1,16 @@
+{"source_instance_id": "SAM2ACT_01", "variant_instance_id": "SAM2ACT_01_claim_paraphrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": true, "checked_by": "kamil"}
+{"source_instance_id": "SAM2ACT_01", "variant_instance_id": "SAM2ACT_01_article_format", "transformation": "article_format", "semantic_equivalence_checked": false, "checked_by": null}
+{"source_instance_id": "SAM2ACT_02", "variant_instance_id": "SAM2ACT_02_claim_paraphrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": true, "checked_by": "kamil"}
+{"source_instance_id": "SAM2ACT_02", "variant_instance_id": "SAM2ACT_02_article_format", "transformation": "article_format", "semantic_equivalence_checked": false, "checked_by": null}
+{"source_instance_id": "SAM2ACT_03", "variant_instance_id": "SAM2ACT_03_claim_paraphrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": true, "checked_by": "kamil"}
+{"source_instance_id": "SAM2ACT_03", "variant_instance_id": "SAM2ACT_03_article_format", "transformation": "article_format", "semantic_equivalence_checked": false, "checked_by": null}
+{"source_instance_id": "SAM2ACT_04", "variant_instance_id": "SAM2ACT_04_claim_paraphrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": true, "checked_by": "kamil"}
+{"source_instance_id": "SAM2ACT_04", "variant_instance_id": "SAM2ACT_04_article_format", "transformation": "article_format", "semantic_equivalence_checked": false, "checked_by": null}
+{"source_instance_id": "SAM2ACT_05", "variant_instance_id": "SAM2ACT_05_claim_paraphrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": true, "checked_by": "kamil"}
+{"source_instance_id": "SAM2ACT_05", "variant_instance_id": "SAM2ACT_05_article_format", "transformation": "article_format", "semantic_equivalence_checked": false, "checked_by": null}
+{"source_instance_id": "SAM2ACT_06", "variant_instance_id": "SAM2ACT_06_claim_paraphrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": true, "checked_by": "kamil"}
+{"source_instance_id": "SAM2ACT_06", "variant_instance_id": "SAM2ACT_06_article_format", "transformation": "article_format", "semantic_equivalence_checked": false, "checked_by": null}
+{"source_instance_id": "libero_kamil_001", "variant_instance_id": "libero_kamil_001_claim_paraphrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": true, "checked_by": "w1ngedshadow"}
+{"source_instance_id": "libero_kamil_001", "variant_instance_id": "libero_kamil_001_article_format", "transformation": "article_format", "semantic_equivalence_checked": false, "checked_by": null}
+{"source_instance_id": "libero_kamil_006", "variant_instance_id": "libero_kamil_006_claim_paraphrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": true, "checked_by": "w1ngedshadow"}
+{"source_instance_id": "libero_kamil_006", "variant_instance_id": "libero_kamil_006_article_format", "transformation": "article_format", "semantic_equivalence_checked": false, "checked_by": null}

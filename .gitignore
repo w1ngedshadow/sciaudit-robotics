@@ -29,3 +29,8 @@ htmlcov/
 outputs/*.json
 outputs/*.jsonl
 # Experiment logs in logs/ are part of the submission and stay versioned.
+
+# Локально восстанавливаются из издательского PDF.
+/data/papers/LIBERO_PLUS.json
+/data/robustness/papers/LIBERO_PLUS_format.json
+/LIBERO_PLUS.pdf

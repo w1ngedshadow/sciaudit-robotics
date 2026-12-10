@@ -1,0 +1,26 @@
+{
+  "model": "nvidia/nemotron-3.5-super-vl:free",
+  "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+  "temperature": 0,
+  "paper_id": "SAM2ACT",
+  "baseline": "one pass, all paper blocks",
+  "agent_top_k": 8,
+  "sha256_at_inference": {
+    "data/submission/inputs.jsonl": "34ede8fef18808d2c0894cc61be66e90af47172e0a4aba624f102522f175aa14",
+    "data/papers/SAM2ACT.json": "92fec141fb3f8a7ecf446c0339370b645c2408cf95f2442fb22da6cedf8c9f9e",
+    "run.py": "5961107fb49db81f8d8e10c9f03578cd61978f6303d12e4b8c395e7ec2118764",
+    "src/agent.py": "f97b3c2a94400c581de3f18de6e340a3a2d310dee81321101238ff316fe8ab50",
+    "src/llm.py": "63a0fe1ffc99102d4bf08c9ef0a1d5bd21380df27fc2d612bc00eb7edbab4a81",
+    "src/validation.py": "089f232bd52bf5e91ee601577dc95f924b85248b74aef7a08fd6864019ad1f4a",
+    "schemas/prediction.schema.json": "28d1eaaa002e1773b3d3d7bc37fae6e2ec1b8b1195653503b2cc1ed3c596efc6"
+  },
+  "agent_parser_sha256_after_replay": "7ea7370d5fb7b0e7edadff118e3e0a90ef0726a5c1b2c18322ad60ee7f31a359",
+  "llm_api_calls": 6,
+  "agent_api_calls": 23,
+  "agent_first_attempts_completed": 1,
+  "self_check_formats": {
+    "flat": 5,
+    "wrapped": 1
+  },
+  "offline_replay_api_calls": 0
+}
