@@ -1,0 +1,8 @@
+{"instance_id":"libero_kamil_001","verdict":"warranted","confidence":0.95,"evidence":["b001"],"explanation":"The abstract states the drop from 95% to below 30% under modest perturbations."}
+{"instance_id":"libero_kamil_002","verdict":"warranted","confidence":0.99,"evidence":["b002"],"explanation":"The methods list seven dimensions explicitly."}
+{"instance_id":"libero_kamil_003","verdict":"warranted","confidence":0.99,"evidence":["b003"],"explanation":"Both values are present in Table 1 for OpenVLA-OFT."}
+{"instance_id":"libero_kamil_004","verdict":"warranted","confidence":0.9,"evidence":["b003","b005"],"explanation":"Finding 2 agrees with the largest observed drops in Table 1."}
+{"instance_id":"libero_kamil_005","verdict":"warranted","confidence":0.9,"evidence":["b006"],"explanation":"Finding 3 reports the second-smallest average drop as -25.3."}
+{"instance_id":"libero_kamil_006","verdict":"warranted","confidence":0.99,"evidence":["b008"],"explanation":"The training section says over 20,000 successful trajectories."}
+{"instance_id":"libero_kamil_007","verdict":"warranted","confidence":0.99,"evidence":["b009"],"explanation":"Table 2 reports 92.8 for Camera and 79.5 for Total in the Ours row. The nearby prose says 79.6, which is a separate rounding or transcription inconsistency in the paper."}
+{"instance_id":"libero_kamil_008","verdict":"warranted","confidence":0.95,"evidence":["b003","b007"],"explanation":"OpenVLA-OFT camera success is 59.7 versus 16.8 for OpenVLA-OFT_w."}

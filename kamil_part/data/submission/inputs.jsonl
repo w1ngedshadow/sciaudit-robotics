@@ -1,0 +1,8 @@
+{"instance_id":"libero_kamil_001","paper_id":"LIBERO_PLUS","claim":"LIBERO-Plus reports that performance can drop from 95% to below 30% under modest perturbations.","claim_bid":"b001"}
+{"instance_id":"libero_kamil_002","paper_id":"LIBERO_PLUS","claim":"The benchmark evaluates seven single-dimension perturbation factors.","claim_bid":"b002"}
+{"instance_id":"libero_kamil_003","paper_id":"LIBERO_PLUS","claim":"OpenVLA-OFT has 97.1% original success and 59.7% under camera perturbation.","claim_bid":"b003"}
+{"instance_id":"libero_kamil_004","paper_id":"LIBERO_PLUS","claim":"Models are most vulnerable to camera viewpoint and robot initial state changes.","claim_bid":"b005"}
+{"instance_id":"libero_kamil_005","paper_id":"LIBERO_PLUS","claim":"Language perturbations have the second smallest average performance drop, at 25.3 points.","claim_bid":"b006"}
+{"instance_id":"libero_kamil_006","paper_id":"LIBERO_PLUS","claim":"The generalized training dataset contains over 20,000 successful trajectories.","claim_bid":"b008"}
+{"instance_id":"libero_kamil_007","paper_id":"LIBERO_PLUS","claim":"The post-training method reaches 92.8% camera robustness and 79.5% total success in Table 2.","claim_bid":"b009"}
+{"instance_id":"libero_kamil_008","paper_id":"LIBERO_PLUS","claim":"OpenVLA-OFT is more robust to camera changes than OpenVLA-OFT_w.","claim_bid":"b007"}

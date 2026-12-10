@@ -1,0 +1,17 @@
+{
+  "title": "LIBERO-Plus: In-depth Robustness Analysis of Vision-Language-Action Models",
+  "source": {"pdf": "LIBERO_PLUS.pdf", "arxiv": "https://arxiv.org/abs/2510.13626", "pages": 10, "extraction": "pdftotext -layout"},
+  "blocks": [
+    {"bid":"b001","page":1,"section":"Abstract","type":"paragraph","text":"We perform a systematic vulnerability analysis by introducing controlled perturbations across multiple dimensions. Performance drops from 95% to below 30% under modest perturbations."},
+    {"bid":"b002","page":2,"section":"Introduction","type":"paragraph","text":"We systematically evaluate seven common single-dimension perturbations applied to evaluation episodes: Objects Layout, Background, Light, Camera, Robot, Language, and Noise."},
+    {"bid":"b003","page":3,"section":"Results","type":"table","caption":"Table 1: Model performance under different perturbations.","text":"OpenVLA Original 76.5; Camera 1.1; Robot 4.1; Language 26.8; Light 4.4; Background 25.3; Noise 19.3; Layout 31.6. OpenVLA-OFT Original 97.1; Camera 59.7; Robot 37.2; Language 81.5; Light 85.8; Background 92.4; Noise 76.7; Layout 77.1. π0 Original 94.2; Camera 15.8; Robot 6.6; Language 61.0; Light 79.6; Background 78.5; Noise 79.4; Layout 70.4. RIPT-VLA Original 97.5; Camera 58.3; Robot 36.7; Language 80.1; Light 87.9; Background 90.4; Noise 73.8; Layout 76.5."},
+    {"bid":"b004","page":3,"section":"Results","type":"finding","text":"Finding 1: Across all perturbation factors, current VLAs exhibit brittle generalization. Performance degrades significantly, particularly with changes in camera viewpoint and robot initial state."},
+    {"bid":"b005","page":3,"section":"Results","type":"finding","text":"Finding 2: Models are most vulnerable to changes in camera viewpoint and robot initial state; they show relative resilience to lighting and background variations."},
+    {"bid":"b006","page":3,"section":"Results","type":"finding","text":"Finding 3: Language perturbations result in the second smallest average performance drop (-25.3) across most models; this may reflect reliance on visual task cues."},
+    {"bid":"b007","page":3,"section":"Results","type":"finding","text":"Finding 4: Models incorporating a first-person wrist camera, such as OpenVLA-OFT, demonstrate superior generalization, especially to camera viewpoint changes, compared to OpenVLA-OFT_w."},
+    {"bid":"b008","page":8,"section":"Training generalized sets","type":"paragraph","text":"The training dataset comprises over 20,000 successful trajectories and expands the original LIBERO benchmark with more trajectories and scene diversity."},
+    {"bid":"b009","page":9,"section":"Training generalized sets","type":"table","caption":"Table 2: Robustness evaluation across perturbation dimensions.","text":"OpenVLA-OFT_m total 67.9. Ours: Camera 92.8, Robot 30.3, Language 85.8, Light 94.9, Background 93.9, Noise 89.3, Layout 77.6, Total 79.5. Improvements over baseline: Camera +37.2, Robot +8.6, Language +4.8, Light +2.2, Background +2.9, Noise +10.7, Layout +8.9, Total +11.6."},
+    {"bid":"b010","page":9,"section":"Training generalized sets","type":"paragraph","text":"The prose claims the highest overall success rate is 79.6%, with camera view robustness of 92.8%, noise 89.3%, and layout 77.6%. Table 2 reports the corresponding total as 79.5%."},
+    {"bid":"b011","page":10,"section":"Conclusion","type":"paragraph","text":"LIBERO-Plus reveals substantial robustness gaps masked by standard benchmark scores and motivates evaluation under controlled perturbations."}
+  ]
+}
