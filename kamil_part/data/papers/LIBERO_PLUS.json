@@ -110,10 +110,10 @@
     {
       "bid": "t003",
       "kind": "table",
-      "text": "Table 3: Robustness evaluation across perturbation dimensions. The Ours row reports Camera 92.8 and Total 79.5.",
+      "text": "Figure 8: Performance comparison across different perturbation dimensions. The accompanying text reports Camera 92.8% and Overall 79.6% for the post-training method.",
       "section": "Results",
       "page": 8,
-      "label": "Table 3"
+      "label": "Figure 8"
     }
   ]
 }
