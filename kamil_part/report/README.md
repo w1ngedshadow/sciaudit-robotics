@@ -2,6 +2,8 @@
 
 ## Запуск
 
+Для локального ключа скопируйте `.env.example` в `.env` и впишите ключ в `.env`. Файл `.env` игнорируется Git и не попадёт в ветку.
+
 ```bash
 PYTHONPATH=. python3 -m src.check_data data/papers/LIBERO_PLUS.json data/submission/inputs.jsonl data/submission/manual.jsonl
 PYTHONPATH=. python3 - <<'PY'

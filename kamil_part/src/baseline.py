@@ -3,6 +3,21 @@ from __future__ import annotations
 import json, os
 from .retrieval import retrieve
 
+def _load_local_env() -> None:
+    """Load OPENAI_API_KEY from an untracked local .env file if present."""
+    env_path = os.getenv("KAMIL_ENV_FILE", ".env")
+    try:
+        with open(env_path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    key, value = line.split("=", 1)
+                    os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+    except FileNotFoundError:
+        pass
+
+_load_local_env()
+
 VERDICTS = {"warranted", "overclaimed", "contradicted", "insufficient"}
 def predict(claim: dict, paper: dict, model: str | None = None) -> dict:
     evidence = retrieve(claim["claim"], paper["blocks"])
