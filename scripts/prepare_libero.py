@@ -21,30 +21,6 @@ PAGE_SPACING = {4: {10: (4, 85), 77: (4, 85), 243: (2, 66), 245: (1, 77)},
  7: {9: (5, 10), 10: (1, 36)},
  8: {1: (5, 0), 19: (2, 93), 30: (2, 0), 31: (1, 27), 46: (0, 21), 65: (0, 21)}}
 
-# Три дополнительные записи автора разметки сохранены с исходными bid и метаданными.
-EXTRA_BLOCKS = [{'bid': 't001',
-  'kind': 'table',
-  'text': 'Table 1: Comparison of simulated generalization evaluation benchmarks for VLA '
-          'models.',
-  'section': 'Results',
-  'page': 2,
-  'label': 'Table 1'},
- {'bid': 't002',
-  'kind': 'table',
-  'text': 'Table 2: Model performance under different perturbations. OpenVLA-OFT Original '
-          '97.1, Camera 56.4; OpenVLA-OFT_w Camera 10.4.',
-  'section': 'Results',
-  'page': 4,
-  'label': 'Table 2'},
- {'bid': 't003',
-  'kind': 'table',
-  'text': 'Figure 8: Performance comparison across different perturbation dimensions. The '
-          'accompanying text reports Camera 92.8% and Overall 79.6% for the post-training '
-          'method.',
-  'section': 'Results',
-  'page': 8,
-  'label': 'Figure 8'}]
-
 def prepare(pdf, pdftotext):
     if hashlib.sha256(pdf.read_bytes()).hexdigest() != PDF_SHA256:
         raise ValueError("Нужен PDF основного текста CVPR 2026, указанный в README.")
@@ -67,7 +43,7 @@ def prepare(pdf, pdftotext):
               for i, page in enumerate(pages, 1)]
     paper = {"paper_id": info["paper_id"], "title": info["title"],
              "source": {"url": info["source"], "authors": info["authors"], "year": info["year"]},
-             "blocks": blocks + EXTRA_BLOCKS}
+             "blocks": blocks}
     validate_record(paper, "paper", pdf)
     source = ROOT / "data/papers/LIBERO_PLUS.json"
     if source.exists() and json.loads(source.read_text(encoding="utf-8")) != paper:
@@ -76,7 +52,7 @@ def prepare(pdf, pdftotext):
         source.write_text(json.dumps(paper, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     formatted = ROOT / "data/robustness/papers/LIBERO_PLUS_format.json"
     format_paper(source, formatted)
-    print("LIBERO-Plus: подготовлены исходная и форматированная статьи, по 13 блоков.")
+    print("LIBERO-Plus: подготовлены исходная и форматированная статьи, по 10 полных страничных блоков.")
 
 
 if __name__ == "__main__":
