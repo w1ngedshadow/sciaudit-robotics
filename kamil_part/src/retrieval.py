@@ -8,6 +8,8 @@ def _terms(text: str) -> list[str]:
     return [t for t in re.findall(r"[a-z0-9π]+", text.lower()) if len(t) > 2 and t not in STOP]
 
 def retrieve(claim: str, blocks: list[dict], top_k: int = 8) -> list[dict]:
+    if isinstance(claim, dict):
+        claim = claim.get("text", "")
     q = Counter(_terms(claim)); results = []
     for block in blocks:
         terms = Counter(_terms(block["text"]))
