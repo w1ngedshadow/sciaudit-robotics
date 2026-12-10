@@ -1,0 +1,23 @@
+{
+  "paper_id": "SAM2ACT",
+  "annotator_id": "w1ngedshadow",
+  "activity": "review_of_model_predictions",
+  "methods": [
+    "llm",
+    "agent"
+  ],
+  "responses_per_method": 6,
+  "instance_ids": ["SAM2ACT_01", "SAM2ACT_02", "SAM2ACT_03", "SAM2ACT_04", "SAM2ACT_05", "SAM2ACT_06"],
+  "measurement_scope": "method_totals",
+  "source": "participant_report",
+  "human_minutes": 68,
+  "human_minutes_by_method": {
+    "llm": 40,
+    "agent": 28
+  },
+  "per_response_allocation": {
+    "method": "divide_each_method_total_evenly_in_whole_minutes_remainder_in_instance_order",
+    "individual_durations_measured": false,
+    "response_count": 12
+  }
+}

@@ -1,0 +1,1717 @@
+{
+  "paper_id": "SAM2ACT",
+  "title": "SAM2Act: Integrating Visual Foundation Model with A Memory Architecture for Robotic Manipulation",
+  "source": {
+    "url": "https://proceedings.mlr.press/v267/fang25c.html",
+    "authors": [
+      "Haoquan Fang",
+      "Markus Grotz",
+      "Wilbert Pumacay",
+      "Yi Ru Wang",
+      "Dieter Fox",
+      "Ranjay Krishna",
+      "Jiafei Duan"
+    ],
+    "year": 2025
+  },
+  "blocks": [
+    {
+      "bid": "b041",
+      "kind": "heading",
+      "section": "Front matter",
+      "page": 1,
+      "text": "SAM2Act: Integrating Visual Foundation Model with A Memory Architecture for Robotic Manipulation"
+    },
+    {
+      "bid": "b042",
+      "kind": "text",
+      "section": "Front matter",
+      "page": 1,
+      "text": "Haoquan Fang¹   Markus Grotz¹   Wilbert Pumacay²   Yi Ru Wang¹\nDieter Fox*¹·³   Ranjay Krishna*¹·⁴   Jiafei Duan*¹·⁴"
+    },
+    {
+      "bid": "b043",
+      "kind": "heading",
+      "section": "Abstract",
+      "page": 1,
+      "text": "Abstract"
+    },
+    {
+      "bid": "b044",
+      "kind": "text",
+      "section": "Abstract",
+      "page": 1,
+      "text": "Robotic manipulation systems operating in diverse, dynamic environments must exhibit three critical abilities: multitask interaction, generalization to unseen scenarios, and spatial memory.\nWhile significant progress has been made in robotic manipulation, existing approaches often fall short in generalization to complex environmental variations and addressing memory-dependent tasks.\nTo bridge this gap, we introduce SAM2Act, a multi-view robotic transformer-based policy that leverages multi-resolution upsampling with visual representations from large-scale foundation model.\nSAM2Act achieves a state-of-the-art average success rate of 86.8% across 18 tasks in the RLBench benchmark, and demonstrates robust generalization on The Colosseum benchmark, with only a 4.3% performance gap under diverse environmental perturbations.\nBuilding on this foundation, we propose SAM2Act+, a memory-based architecture inspired by SAM2, which incorporates a memory bank, an encoder, and an attention mechanism to enhance spatial memory.\nTo address the need for evaluating memory-dependent tasks, we introduce MemoryBench, a novel benchmark designed to assess spatial memory and action recall in robotic manipulation.\nSAM2Act+ achieves an average success rate of 94.3% on memory-based tasks in MemoryBench, significantly outperforming existing approaches and pushing the boundaries of memory-based robotic systems.\nProject page: sam2act.github.io."
+    },
+    {
+      "bid": "b045",
+      "kind": "text",
+      "section": "Front matter",
+      "page": 1,
+      "text": "* Equal advising. ¹ University of Washington. ² Universidad Católica San Pablo. ³ NVIDIA. ⁴ Allen Institute for Artificial Intelligence.\nCorrespondence to: Haoquan Fang <hqfang@cs.washington.edu>, Jiafei Duan <duanj1@cs.washington.edu>."
+    },
+    {
+      "bid": "b046",
+      "kind": "text",
+      "section": "Front matter",
+      "page": 1,
+      "text": "Proceedings of the 42nd International Conference on Machine Learning, Vancouver, Canada.\nPMLR 267, 2025.\nCopyright 2025 by the author(s)."
+    },
+    {
+      "bid": "b047",
+      "kind": "heading",
+      "section": "1. Introduction",
+      "page": 1,
+      "text": "1. Introduction"
+    },
+    {
+      "bid": "b048",
+      "kind": "text",
+      "section": "1. Introduction",
+      "page": 1,
+      "text": "The world in which we live is diverse and constantly changing, encompassing a wide variety of objects, scenes, and environmental conditions.\nConsider the seemingly simple task of following a recipe when cooking: we can seamlessly perform the action of picking it up and sprinkling it into the pan, recognize salt even if it comes in different types of container, and remember whether we have already added salt.\nHumans excel in such environments because they can interact with their surroundings to achieve specific goals, generalize to unseen scenarios, and retain knowledge from past experiences (Smith & Gasser, 2005).\nThese abilities—multitask interaction, generalization, and memory—serve as guiding principles for developing robotic systems capable of operating in similarly complex environments."
+    },
+    {
+      "bid": "b049",
+      "kind": "text",
+      "section": "1. Introduction",
+      "page": 1,
+      "text": "Significant progress has been made in robotic manipulation through prior work.\nEarly methods, such as the Transporter Network (Zeng et al., 2021) and CLIPort (Shridhar et al., 2022), demonstrated effective 2D action-centric manipulation but were limited in their ability to handle spatially complex tasks.\nMore recent approaches, such as PerAct (Shridhar et al., 2023) and RVT (Goyal et al., 2023), have pushed toward 3D-based manipulation.\nPerAct employs a multitask transformer that interprets language commands and predicts keyframe poses, achieving strong results across a variety of tasks.\nRVT builds on this foundation by adopting a 2.5D representation, improving training efficiency and inference speed.\nIts successor, RVT-2, further enhances performance with a coarse-to-fine strategy, increasing precision for high-accuracy tasks.\nDespite these advances, important challenges remain, including improving multitask performance, enhancing generalization to novel environment configurations, and integrating memory mechanisms for tasks requiring episodic recall."
+    },
+    {
+      "bid": "b050",
+      "kind": "text",
+      "section": "1. Introduction",
+      "page": "1–2",
+      "text": "We introduce SAM2Act, a multi-view robotics transformer-based policy that enhances feature representation by integrating multi-resolution upsampling with visual embeddings from large-scale foundation models.\nBuilt on the RVT-2 multi-view transformer, SAM2Act achieves strong multitask success and generalization.\nBuilding on this foundation, we introduce SAM2Act+, which incorporates a memory-based architecture inspired by SAM2’s approach.\nUsing a memory bank, an encoder, and an attention mechanism, SAM2Act+ enables episodic recall to solve spatial memory-dependent manipulation tasks.\nWe evaluate SAM2Act and SAM2Act+ using MemoryBench, a new benchmark suite that tests policies’ spatial memory capabilities and the ability to retain and recall past actions.\nSAM2Act+ achieves an average success rate of 94.3% across all tasks on MemoryBench, with an average accuracy of 94.3%, outperforming next highest baseline by a huge margin of 39.3%.\nFurthermore, we assess the generalization capabilities of SAM2Act on The Colosseum (Pumacay et al., 2024), a benchmark designed to test robotic manipulation under various environmental perturbations.\nSAM2Act demonstrates robust performance on The Colosseum with an average decrease of 4.3% across all perturbations, highlighting its ability to generalize effectively in diverse and challenging scenarios.\nLastly, our approach outperforms the baseline methods in real-world evaluations while exhibiting comparable generalization and spatial memory capabilities."
+    },
+    {
+      "bid": "b051",
+      "kind": "other",
+      "section": "1. Introduction",
+      "page": 2,
+      "text": "Training Data\nTurn on the lamp | Pick up pliers | Open and close drawer\nTrain | SAM2Act | Deploy\nMemory | Generalization | Precision",
+      "label": "Figure 1"
+    },
+    {
+      "bid": "b052",
+      "kind": "caption",
+      "section": "1. Introduction",
+      "page": 2,
+      "text": "Figure 1.\nSAM2Act is a multi-view, language-conditioned behavior cloning policy trained with fewer demonstrations.\nGiven a language instruction, it can execute high-precision tasks, such as turning the tiny knob on the lamp.\nIt also generalizes to various environmental variations, such as changes in lighting conditions.\nThrough further training with our proposed memory architecture, it now evolves into SAM2Act+, which is now capable of solving tasks that require implicit spatial memory—such as remembering where the robot previously stored the pliers, as depicted in the above figure.",
+      "label": "Figure 1"
+    },
+    {
+      "bid": "b053",
+      "kind": "text",
+      "section": "1. Introduction",
+      "page": 2,
+      "text": "In summary, this work makes three key contributions.\nFirst, we introduce a novel model formulation that leverages visual foundation models to solve high-precision, memory-dependent manipulation tasks.\nSecond, we propose MemoryBench, a evaluation benchmark for assessing spatial memory in behavior cloning models.\nFinally, we present empirical results and insights on the model’s performance across both simulation and real-world tasks."
+    },
+    {
+      "bid": "b054",
+      "kind": "heading",
+      "section": "2. Related Work",
+      "page": 2,
+      "text": "2. Related Work"
+    },
+    {
+      "bid": "b055",
+      "kind": "heading",
+      "section": "2.1. 3D-based Robotic Transformer for Manipulation",
+      "page": 2,
+      "text": "2.1. 3D-based Robotic Transformer for Manipulation"
+    },
+    {
+      "bid": "b056",
+      "kind": "text",
+      "section": "2.1. 3D-based Robotic Transformer for Manipulation",
+      "page": 2,
+      "text": "2D-based methods (Zhao et al., 2023; Chi et al., 2023; Zeng et al., 2021; Brohan et al., 2022; Shridhar et al., 2022) are effective for simple pick-and-place tasks due to fast training, low hardware requirements, and minimal computational cost.\nHowever, they depend on pretrained image encoders and fail in tasks requiring high precision, robust spatial interaction, or resilience to environmental and camera variations (Pumacay et al., 2024).\nRecent work addresses these limitations with 3D perception.\nMethods like PolarNet (Chen et al., 2023), M2T2 (Yuan et al., 2023), and Manipulate-Anything (Duan et al., 2024) reconstruct point clouds, while C2F-ARM (James & Abbeel, 2022) and PerAct (Shridhar et al., 2023) use voxel-based 3D representations.\nAct3D (Gervet et al., 2023) and ChainedDiffuser (Xian et al., 2023) adopt multi-scale 3D features.\nRVT (Goyal et al., 2023) introduces 2.5D multi-view images for faster training, refined by RVT-2 (Goyal et al., 2024) with a coarse-to-fine architecture for improved precision.\nOur work, SAM2Act, combines RVT-2’s spatial reasoning with enhanced virtual images from the SAM2 visual encoder, achieving high precision and generalization across diverse tasks."
+    },
+    {
+      "bid": "b057",
+      "kind": "heading",
+      "section": "2.2. Visual Representations for Robot Learning",
+      "page": 2,
+      "text": "2.2. Visual Representations for Robot Learning"
+    },
+    {
+      "bid": "b058",
+      "kind": "text",
+      "section": "2.2. Visual Representations for Robot Learning",
+      "page": 2,
+      "text": "Robotics research heavily relies on visual representations from computer vision to process high-dimensional inputs and improve policy learning.\nVisual representations are integrated into robot learning through pre-training (Majumdar et al., 2023; Ma et al., 2022; Nair et al., 2022), co-training (Laskin et al., 2020a; Yarats et al., 2021; Laskin et al., 2020b; Shang et al., 2024), or frozen encoders (Shah & Kumar, 2021; Wang et al., 2022a; Zhang et al., 2024a), all of which effectively support policy training.\nThese representations also enhance invariance, equivariance, and out-of-distribution generalization (Wang et al., 2022b; Pumacay et al., 2024; Dasari et al., 2023).\nSAM-E (Zhang et al., 2024a) demonstrates the use of a pre-trained SAM encoder for robotic manipulation by leveraging image embeddings for policy learning.\nExpanding on this, our approach employs the SAM2 visual encoder to generate image embeddings for robotic transformers and utilizes its multi-resolution features to improve convex upsampling for next-action prediction."
+    },
+    {
+      "bid": "b059",
+      "kind": "heading",
+      "section": "2.3. Memory in Robotics",
+      "page": 3,
+      "text": "2.3. Memory in Robotics"
+    },
+    {
+      "bid": "b060",
+      "kind": "text",
+      "section": "2.3. Memory in Robotics",
+      "page": 3,
+      "text": "Memory is a fundamental component of human cognition, and equipping generalist robotic agents with episodic and semantic memory is crucial for enabling them to perform complex tasks effectively (Jockel et al., 2008).\nEarly research on memory in robotics primarily addressed navigation tasks, relying on semantic maps that were often constrained in scope (Henry et al., 2012; Bowman et al., 2017; Chaplot et al., 2020).\nOther work explicitly model the memory and its representation for a robot cognitive architecture (Peller-Konrad et al., 2023).\nRecent advancements leverage representations derived from vision-language models (VLMs) and Large Vision Models (LVMs), utilizing voxel maps or neural feature fields to encode, store, and retrieve information (Huang et al., 2024; 2023; Duan et al., 2024; Liu et al., 2024).\nAlternative methods represent semantic memory for manipulation tasks using Gaussian splats to encode spatial information (Kerbl et al., 2023; Shorinwa et al., 2024).\nIn contrast, our approach draws inspiration from the framework of Partially Observable Markov Decision Processes (POMDPs) (Lauri et al., 2022), incorporating memory directly into the training process.\nBy integrating spatial memory from past actions into the agent’s belief state, we enhance the robustness and adaptability of learned policies."
+    },
+    {
+      "bid": "b061",
+      "kind": "heading",
+      "section": "3. MemoryBench: A Memory Benchmark for Robotic Manipulation",
+      "page": 3,
+      "text": "3. MemoryBench: A Memory Benchmark for Robotic Manipulation"
+    },
+    {
+      "bid": "b062",
+      "kind": "text",
+      "section": "3. MemoryBench: A Memory Benchmark for Robotic Manipulation",
+      "page": 3,
+      "text": "We introduce MemoryBench, a benchmark designed to systematically evaluate the spatial memory capabilities of robotic manipulation policies.\nIn Section 3.1, we begin by outlining the logic and rules behind task design.\nWe will then describe the tasks we have developed in Section 3.2."
+    },
+    {
+      "bid": "b063",
+      "kind": "heading",
+      "section": "3.1. Task Design",
+      "page": 3,
+      "text": "3.1. Task Design"
+    },
+    {
+      "bid": "b064",
+      "kind": "text",
+      "section": "3.1. Task Design",
+      "page": 3,
+      "text": "Unlike standard RLBench tasks (James et al., 2020), many of which involve long-horizon scenarios, our tasks are specifically designed to require spatial memory.\nWithout such memory, the agent would be forced to rely on random actions.\nTo create these tasks, we intentionally violate the Markov assumption, which states that in a Markov Decision Process (MDP), the next observation depends solely on the current observation and action:"
+    },
+    {
+      "bid": "b065",
+      "kind": "other",
+      "section": "3.1. Task Design",
+      "page": 3,
+      "text": "P(o_{t+1} | o_1, a_1, …, o_t, a_t) = P(o_{t+1} | o_t, a_t)."
+    },
+    {
+      "bid": "b066",
+      "kind": "text",
+      "section": "3.1. Task Design",
+      "page": 3,
+      "text": "This assumption implies that knowing only o_t and a_t is sufficient to predict o_{t+1}.\nHowever, in our tasks, we design scenarios where two distinct action histories lead to the same observation o_t, but require different subsequent actions.\nThis forces the agent to recall which action history led to o_t to perform the correct next action.\nFurthermore, we standardized the language instructions to prevent unintentional leakage of spatial information that could aid the model in memory-based tasks.\nThese principles guided the development of our spatial memory-based tasks."
+    },
+    {
+      "bid": "b067",
+      "kind": "heading",
+      "section": "3.2. Spatial Memory-based Tasks",
+      "page": 3,
+      "text": "3.2. Spatial Memory-based Tasks"
+    },
+    {
+      "bid": "b068",
+      "kind": "text",
+      "section": "3.2. Spatial Memory-based Tasks",
+      "page": 3,
+      "text": "MemoryBench extends the RLBench simulator to provide scripted demonstrations for three spatial memory tasks: reopen drawer, put block back, and rearrange block.\nEach task is designed to evaluate a specific aspect of spatial memory and adheres to the principles outlined in Section 3.1.\nTo introduce complexity, these tasks include two to four variations and additional steps—such as pressing a button mid-sequence—that disrupt the Markov property.\nThis forces the agent to rely on memory rather than solely on immediate observations."
+    },
+    {
+      "bid": "b069",
+      "kind": "text",
+      "section": "3.2. Spatial Memory-based Tasks",
+      "page": 3,
+      "text": "The reopen drawer task evaluates the agent’s ability to recall 3D spatial information along the z-axis.\nInitially, one of three drawers (top, middle, or bottom) is open.\nThe agent must close the open drawer, press a button on the table, and then reopen the same drawer.\nAfter the button is pressed, all drawers are closed, and the scene becomes visually indistinguishable, requiring the agent to use memory to identify the correct drawer.\nThis task tests the agent’s ability to recall spatial states over a temporal sequence."
+    },
+    {
+      "bid": "b070",
+      "kind": "text",
+      "section": "3.2. Spatial Memory-based Tasks",
+      "page": 3,
+      "text": "The put block back task tests the agent’s ability to remember 2D spatial information on the x-y plane.\nFour red patches are placed on a table, with a block initially positioned on one of them.\nThe agent should move the block to the center of the patches, press a button, and return the block to its original position.\nThe agent must rely on its memory of the block’s initial location to succeed, demonstrating its capability to encode and retrieve 2D spatial information."
+    },
+    {
+      "bid": "b071",
+      "kind": "text",
+      "section": "3.2. Spatial Memory-based Tasks",
+      "page": 3,
+      "text": "The rearrange block task evaluates the agent’s ability to perform backward reasoning by recalling and reversing prior actions.\nInitially, one block is placed on one of two red patches, while the other patch remains empty.\nA second block is positioned at the center of both patches.\nThe agent must move the second block to the empty patch, press a button, and then relocate the first block off its patch.\nSuccessfully completing this task requires the agent to determine which block to move without having interacted with the correct one in previous actions, thereby testing its capacity for backward spatial memory reasoning.\nThese tasks collectively evaluate both forward and backward spatial reasoning across 3D (z-axis) and 2D (x-y plane) spaces.\nBy introducing non-Markovian elements, they emphasize the need for memory representations to solve complex sequential decision-making problems (more details in Appendix G)."
+    },
+    {
+      "bid": "b072",
+      "kind": "heading",
+      "section": "4. Method",
+      "page": 3,
+      "text": "4. Method"
+    },
+    {
+      "bid": "b073",
+      "kind": "text",
+      "section": "4. Method",
+      "page": "3–4",
+      "text": "Our method, SAM2Act, enables precise 3D manipulation with strong generalization across environmental and object-level variations.\nBuilding upon the RVT-2 framework (Goyal et al., 2024), SAM2Act introduces key architectural innovations that enhance visual feature representation and task-specific reasoning.\nThe architecture reconstructs a point cloud of the scene, renders it from virtual cameras at orthogonal views, and employs a two-stage multi-view transformer (coarse-to-fine) to predict action heatmaps.\nThe coarse branch generates zoom-in heatmaps to localize regions of interest, while the fine branch refines these into precise action heatmaps.\nSAM2Act leverages the pre-trained SAM2 encoder (Ravi et al., 2024) to extract multi-resolution image embeddings, which are further refined through the multi-resolution upsampling technique to predict accurate translation heatmaps with minimal information loss.\nTo address tasks requiring spatial memory, SAM2Act+ extends the SAM2Act architecture by incorporating memory-based components.\nThese include Memory Bank, Memory Encoder, and Memory Attention, enabling the model to encode historical actions and condition current observations.\nThis memory-based policy enhances the agent’s ability to predict actions based on past contextual information, significantly improving performance in tasks that require sequential decision-making."
+    },
+    {
+      "bid": "b074",
+      "kind": "other",
+      "section": "3.2. Spatial Memory-based Tasks",
+      "page": 4,
+      "text": "MemoryBench\n(a) Re-open Drawer — “Close the drawer, then reopened the previously opened drawer while pushing the button in between.”\n(b) Put Block Back — “Put the block to the centre and then back to its initial position while pushing the button in between.”\n(c) Rearrange Blocks — “Move the block not on the patch to the empty patch, then press the button, then move the block that has not been moved off the patch”\nReal-world Tasks\n(a) Turn on the lamp — Turn on the lamp\n(b) Push buttons in sequence — Press the red button first then the blue button\n(c) Stack blocks — Stack the blue block on the orange block\n(d) Push the right button — Push the button that previously had the block in front of it twice",
+      "label": "Figure 2"
+    },
+    {
+      "bid": "b075",
+      "kind": "caption",
+      "section": "3.2. Spatial Memory-based Tasks",
+      "page": 4,
+      "text": "Figure 2.\nSimulation and Real Tasks.\nWe demonstrate the effectiveness of SAM2Act+ in solving memory-based tasks by evaluating it against baselines on the three benchmark memory tasks (shown at the top).\nAdditionally, we validate our approach using a Franka Panda robot on four real-world tasks (shown at the bottom), including tests under out-of-distribution perturbations.",
+      "label": "Figure 2"
+    },
+    {
+      "bid": "b076",
+      "kind": "text",
+      "section": "4. Method",
+      "page": 4,
+      "text": "In the following sections, we detail the SAM2Act architecture (Section 4.1), including its multi-resolution upsampling mechanism (Figure 4).\nWe also present the SAM2Act+ extension, which integrates memory-based components for solving spatial memory tasks (Section 4.2)."
+    },
+    {
+      "bid": "b077",
+      "kind": "heading",
+      "section": "4.1. SAM2Act: Multi-Resolution Upsampling for Enhanced Visual Feature Representation",
+      "page": 4,
+      "text": "4.1. SAM2Act: Multi-Resolution Upsampling for Enhanced Visual Feature Representation"
+    },
+    {
+      "bid": "b078",
+      "kind": "text",
+      "section": "4.1. SAM2Act: Multi-Resolution Upsampling for Enhanced Visual Feature Representation",
+      "page": 4,
+      "text": "A distinctive feature of SAM2Act is the incorporation of the SAM2Act Module into the manipulation backbone for training, as illustrated in Figure 4.\nThe coarse and fine SAM2Act Modules share the same architecture, with the fine branch generating additional features to predict actions beyond translation, while the coarse branch focuses exclusively on translation.\nPoint-cloud representations are reconstructed from raw image inputs, and virtual images are generated from three viewpoints using virtual cameras.\nInstead of directly inputting these images into the multi-view transformer, their RGB channels are duplicated and processed by the SAM2 (Ravi et al., 2024) image encoder, which produces object-centric multi-resolution embeddings.\nThese embeddings, generated at three resolution levels, are combined with virtual images containing RGB, depth, 3D translation coordinates, and language instructions before being fed into the multi-view transformer.\nDetails of how we adapt the MVT can be found in Appendix A."
+    },
+    {
+      "bid": "b079",
+      "kind": "text",
+      "section": "4.1. SAM2Act: Multi-Resolution Upsampling for Enhanced Visual Feature Representation",
+      "page": "4–5",
+      "text": "To adapt the SAM2 image encoder to our domain, we fine-tune it using Low-Rank Adaptation (LoRA) (Hu et al., 2021) with a default rank of 16, which enables domain adaptation with minimal computational cost while maintaining model efficiency.\nAdditionally, to fully leverage the multi-resolution embeddings produced by the SAM2 image encoder, we introduce a multi-resolution upsampling method.\nThis method uses the embeddings as auxiliary inputs to enhance the generation of translation heatmaps, thereby improving spatial precision and overall system performance.\nThe multi-resolution upsampling mechanism, also detailed in Figure 4, leverages cascaded convex upsamplers to progressively refine feature maps across resolutions.\nLet X^l ∈ ℝ^{B × C^l × H^l × W^l} denote the feature maps at stage l and E^l ∈ ℝ^{B × C^l × H^l × W^l} the corresponding multi-resolution embedding from SAM2.\nAlso let U(·) denote the upsampling operator that doubles the spatial dimensions.\nThe feature maps are updated at each stage as follows:"
+    },
+    {
+      "bid": "b080",
+      "kind": "other",
+      "section": "4. Method",
+      "page": 5,
+      "text": "SAM2Act for General Manipulation Tasks\nStage 1 | Input | RGB-D | Instruction “put the cylinder in the purple shape sorter”\nPoint Cloud Reconstruction | Render Virtual Images | SAM2Act Module (Coarse) | SAM2 Image Encoder | LoRA | Multi-View Transformer (Coarse) | Multi-Resolution Upsampling\nLift to 3D & Zoom in | Crop Point Cloud & Render Virtual Image | SAM2Act Module (Fine) | Predict Heatmap + Image Features | Predict Next Gripper State | Output | Next Gripper State\nSAM2Act+ for Memory-Specific Tasks\nStage 2 | Input (Sequential) | RGB-D | Instruction “move block to center, then press the button, then move block back”\nPoint Cloud Reconstruction | Render Virtual Images | SAM2Act+ Module (Coarse) | SAM2 Image Encoder | LoRA | Multi-View Transformer (Coarse) | Memory Attention | Multi-Resolution Upsampling | Memory Encoder | Memory Bank\nFrozen | Finetuned | Lift to 3D & Zoom in | Crop Point Cloud & Render Virtual Image | SAM2Act Module (Fine) | Predict Heatmap + Image Features | Predict Next Gripper State | Output | Next Gripper State",
+      "label": "Figure 3"
+    },
+    {
+      "bid": "b081",
+      "kind": "caption",
+      "section": "4. Method",
+      "page": 5,
+      "text": "Figure 3.\nOverview of the SAM2Act (top) and SAM2Act+ (bottom) architectures.\nThe SAM2Act architecture leverages the SAM2 image encoder to generate prompt-conditioned, multi-resolution embeddings, fine-tuned with LoRA for efficient adaptation to manipulation tasks.\nA multi-view transformer aligns spatial coordinates with language instructions, while a cascaded multi-resolution upsampling mechanism refines feature maps and generates accurate translation heatmaps.\nSAM2Act+ extends this architecture by incorporating memory-based components, including the Memory Encoder, Memory Attention, and Memory Bank, into the coarse branch.\nThese components enable memory-driven reasoning by processing historical heatmaps and integrating prior observations, allowing the agent to predict actions based on stored contextual information.\nObservations are reconstructed into point clouds, rendered into three virtual images, and lifted into 3D translation points, enabling precise spatial reasoning across both architectures.",
+      "label": "Figure 3"
+    },
+    {
+      "bid": "b082",
+      "kind": "other",
+      "section": "4.1. SAM2Act: Multi-Resolution Upsampling for Enhanced Visual Feature Representation",
+      "page": 5,
+      "text": "Point Cloud Reconstruction | Virtual Images (RGB+Depth+XYZ) | RGB | SAM2 Image Encoder | LoRA\nRes16 | Res32 | Res64 | Instruction | Multi-View Transformer (Coarse)\nMulti-Resolution Upsampling\n[128, 16, 16] | Convex Upsampling 1 | [64, 32, 32] | Convex Upsampling 2 | [32, 64, 64] | Convex Upsampling 3 | [1, 224, 244]",
+      "label": "Figure 4"
+    },
+    {
+      "bid": "b083",
+      "kind": "caption",
+      "section": "4.1. SAM2Act: Multi-Resolution Upsampling for Enhanced Visual Feature Representation",
+      "page": 5,
+      "text": "Figure 4.\nSAM2Act Module and multi-resolution upsampling mechanism.\nA cascade of three convex upsamplers processes feature maps at increasing resolutions, integrating multi-resolution embeddings from the SAM2 image encoder through elementwise addition and layer normalization.\nThe upsamplers progressively refine features, doubling spatial dimensions at each stage, to generate accurate translation heatmaps while capturing fine-grained spatial details critical for manipulation tasks.",
+      "label": "Figure 4"
+    },
+    {
+      "bid": "b084",
+      "kind": "other",
+      "section": "4.1. SAM2Act: Multi-Resolution Upsampling for Enhanced Visual Feature Representation",
+      "page": 5,
+      "text": "X^{l+1} = LayerNorm(U(X^l) ⊕ E^l),"
+    },
+    {
+      "bid": "b085",
+      "kind": "text",
+      "section": "4.1. SAM2Act: Multi-Resolution Upsampling for Enhanced Visual Feature Representation",
+      "page": 5,
+      "text": "where ⊕ represents element-wise addition.\nThe upsampling operator U is defined as:"
+    },
+    {
+      "bid": "b086",
+      "kind": "other",
+      "section": "4.1. SAM2Act: Multi-Resolution Upsampling for Enhanced Visual Feature Representation",
+      "page": 5,
+      "text": "U : ℝ^{B × C^l × H^l × W^l} → ℝ^{B × (C^l/2) × (2H^l) × (2W^l)}."
+    },
+    {
+      "bid": "b087",
+      "kind": "text",
+      "section": "4.1. SAM2Act: Multi-Resolution Upsampling for Enhanced Visual Feature Representation",
+      "page": 5,
+      "text": "At each stage, the output of the upsampler is combined with the corresponding multi-resolution embedding E^l from the SAM2 encoder, ensuring alignment between the multi-resolution features and the decoder’s spatial refinement process.\nA layer normalization step follows each addition to stabilize training and maintain feature coherence.\nThis results in direct integration of the embeddings into the translation heatmap generation process.\nThe cascading structure refines features across multiple resolutions, capturing fine-grained spatial details critical for manipulation tasks."
+    },
+    {
+      "bid": "b088",
+      "kind": "other",
+      "section": "4.2. SAM2Act+: Action Memory Architecture for Improved Spatial Awareness in Past Observations",
+      "page": 6,
+      "text": "Algorithm 1  Forward Pass of SAM2Act+ Module\nInitialize: Number of steps N, number of views V, empty memory bank Q with V separate FIFO queues, size of memory bank M, input X\nfor i = 1 to N do\n    for j = 1 to V do\n        Get embeddings ℰ_raw from MVT T_mv(X_j)\n        Retrieve past memories ℳ_old from Q[j]\n        Get memory-conditioned embeddings ℰ_mem from Memory Attention T_mem(ℰ_raw, ℳ_old)\n        Predict translation heatmap ℋ with Upsampling U(ℰ_mem)\n        Encode new memory ℳ_new using Memory Encoder E_mem(ℋ, ℰ_raw)\n        Store new memory Q[j] ← Q[j] ∪ {ℳ_new}\n        if |Q[j]| = M then\n            Q[j] ← Q[j]_{2:n}\n        end if\n    end for\nend for",
+      "label": "Algorithm 1"
+    },
+    {
+      "bid": "b089",
+      "kind": "heading",
+      "section": "4.2. SAM2Act+: Action Memory Architecture for Improved Spatial Awareness in Past Observations",
+      "page": 6,
+      "text": "4.2. SAM2Act+: Action Memory Architecture for Improved Spatial Awareness in Past Observations"
+    },
+    {
+      "bid": "b090",
+      "kind": "text",
+      "section": "4.2. SAM2Act+: Action Memory Architecture for Improved Spatial Awareness in Past Observations",
+      "page": 6,
+      "text": "To extend the SAM2Act architecture (Section 4.1) with memory-based capabilities inspired by SAM2, we introduce SAM2Act+, a task-specific variant designed for solving memory-based tasks.\nSAM2Act+ integrates the three core memory components from SAM2—Memory Attention, Memory Encoder, and Memory Bank—into the coarse branch of SAM2Act.\nOriginally developed for object tracking in SAM2, these components are adapted to align with the needs of SAM2Act+, enabling the agent to retain prior actions and observations for sequential decision-making.\nIn SAM2, the Memory Encoder processes predicted object masks, while the Memory Attention module fuses image embeddings with positional information from previous frames.\nSAM2Act+ adopts a similar structure: the predicted heatmaps, which serve as binary indicators of spatial positions in the image, function analogously to object masks.\nThis conceptual alignment ensures a seamless integration of memory mechanisms, allowing the agent to leverage stored information to predict subsequent actions based on historical context.\nA detailed description of the Memory Attention and Memory Encoder modules can be found in Appendix A."
+    },
+    {
+      "bid": "b091",
+      "kind": "text",
+      "section": "4.2. SAM2Act+: Action Memory Architecture for Improved Spatial Awareness in Past Observations",
+      "page": 6,
+      "text": "Architecture.\nThe SAM2Act+ architecture is illustrated in Figure 3.\nAfter pretraining SAM2Act in Stage 1, we freeze the SAM2 image encoder and the multi-view transformer in the coarse branch, as these components effectively generate robust embeddings for multi-view images in manipulation tasks.\nWe also freeze the entire fine branch, given its proven ability to predict fine-grained actions accurately.\nThe reason why we only fine-tune the coarse branch is because it focuses on generating heatmaps that provide richer contextual information for recalling past actions.\nThe fine branch, in contrast, primarily emphasizes small objects or localized regions, which typically contain less information relevant to memory-based tasks."
+    },
+    {
+      "bid": "b092",
+      "kind": "text",
+      "section": "4.2. SAM2Act+: Action Memory Architecture for Improved Spatial Awareness in Past Observations",
+      "page": 6,
+      "text": "Training.\nTo train SAM2Act+, we fine-tune the coarse branch by integrating the three memory components (and train them from scratch) with the multi-resolution upsampling module.\nDuring fine-tuning, consecutive action keyframes are sampled as input, training the multi-resolution upsampler to predict new translations conditioned on memory.\nThe memory components function similarly to their implementation in SAM2 for object tracking, with one key distinction: the input to the Memory Encoder.\nInstead of using image embeddings from the SAM2 image encoder, we input feature embeddings generated by the multi-view transformer (not conditioned by memory).\nThis adaptation ensures that memory encoding incorporates multi-view information while maintaining independence in handling stored representations.\nVirtual images are treated independently during memory encoding and attention, with each view’s memory encoded separately.\nFeature embeddings from each view are attended to using their corresponding stored memories, preserving spatial and contextual alignment while leveraging fused multi-view information.\nThis structured approach prevents cross-view interference and enhances the model’s ability to reason over sequential tasks.\nThe memory-based forward pass for SAM2Act+ is outlined in Algorithm 1.\nBy incorporating the memory mechanism, SAM2Act+ enhances performance in scenarios requiring long-term reasoning, enabling the agent to make informed decisions based on historical context."
+    },
+    {
+      "bid": "b093",
+      "kind": "heading",
+      "section": "5. Experiments",
+      "page": 6,
+      "text": "5. Experiments"
+    },
+    {
+      "bid": "b094",
+      "kind": "text",
+      "section": "5. Experiments",
+      "page": 6,
+      "text": "We study SAM2Act and SAM2Act+ in both simulated and real-world environments.\nSpecifically, we are interested in answering the following questions:"
+    },
+    {
+      "bid": "b095",
+      "kind": "text",
+      "section": "5. Experiments",
+      "page": 6,
+      "text": "§ 5.2 How does SAM2Act compare with state-of-the-art 3D manipulation policies?"
+    },
+    {
+      "bid": "b096",
+      "kind": "text",
+      "section": "5. Experiments",
+      "page": 6,
+      "text": "§ 5.3 Can SAM2Act generalize across object and environmental perturbations?"
+    },
+    {
+      "bid": "b097",
+      "kind": "text",
+      "section": "5. Experiments",
+      "page": 6,
+      "text": "§ 5.4 Can SAM2Act+ solve spatial memory-based tasks that other baselines cannot?"
+    },
+    {
+      "bid": "b098",
+      "kind": "text",
+      "section": "5. Experiments",
+      "page": 6,
+      "text": "§ 5.5 How well does SAM2Act and SAM2Act+ perform on real-world tasks?"
+    },
+    {
+      "bid": "b099",
+      "kind": "heading",
+      "section": "5.1. Experimental Setup",
+      "page": 6,
+      "text": "5.1. Experimental Setup"
+    },
+    {
+      "bid": "b100",
+      "kind": "text",
+      "section": "5.1. Experimental Setup",
+      "page": "6–7",
+      "text": "We benchmark SAM2Act in both simulated and real-world environments.\nThe simulated environments serve as a controlled platform to ensure reproducible and fair comparisons.\nThe real-world experiments demonstrate the applicability of the method to real-world settings.\nSection 5.1 details our experimental setup and outlines the evaluation methodology.\nTraining details can be found in Appendix B."
+    },
+    {
+      "bid": "b101",
+      "kind": "caption",
+      "section": "5.2. Performances Across 18 RLBench Tasks",
+      "page": 7,
+      "text": "Table 1.\nMulti-Task Performance on RLBench.\nWe evaluate 18 RLBench tasks (James et al., 2020), reporting success rates across all tasks among 3D keyframe-based behavior cloning (BC) policies.\nWe report stats of 4 evaluations for SAM2Act.\nOur method, SAM2Act, outperforms all baselines, achieving a significant performance margin of 5.8% over RVT-2 (Goyal et al., 2024), the prior state-of-the-art 3D keyframe-based BC policy.\nAgainst all existing approaches, SAM2Act remains the state-of-the-art.\nSee full comparisons in Appendix C.",
+      "label": "Table 1"
+    },
+    {
+      "bid": "b102",
+      "kind": "table",
+      "section": "5.2. Performances Across 18 RLBench Tasks",
+      "page": 7,
+      "text": "Method  |  Avg. Success ↑  |  Avg. Rank ↓  |  Close Jar  |  Drag Stick  |  Insert Peg  |  Meat off Grill  |  Open Drawer  |  Place Cups  |  Place Wine  |  Push Buttons\nPerAct (Shridhar et al., 2023)  |  49.4 ± 4.3  |  4.6  |  55.2 ± 4.7  |  89.6 ± 4.1  |  5.6 ± 4.1  |  70.4 ± 2.0  |  88.0 ± 5.7  |  2.4 ± 3.2  |  44.8 ± 7.8  |  92.8 ± 3.0\nRVT (Goyal et al., 2023)  |  62.9 ± 3.7  |  3.6  |  52.0 ± 2.5  |  99.2 ± 1.6  |  11.2 ± 3.0  |  88.0 ± 2.5  |  71.2 ± 6.9  |  4.0 ± 2.5  |  91.0 ± 5.2  |  100.0 ± 0.0\nRVT-2 (Goyal et al., 2024)  |  81.4 ± 3.1  |  1.9  |  100.0 ± 0.0  |  99.0 ± 1.7  |  40.0 ± 0.0  |  99.0 ± 1.7  |  74.0 ± 11.8  |  38.0 ± 4.5  |  95.0 ± 3.3  |  100.0 ± 0.0\nSAM-E (Zhang et al., 2024a)  |  70.6 ± 0.7  |  2.6  |  82.4 ± 3.6  |  100.0 ± 0.0  |  18.4 ± 4.6  |  95.2 ± 3.3  |  95.2 ± 5.2  |  0.0 ± 0.0  |  94.4 ± 4.6  |  100.0 ± 0.0\nSAM2Act (Ours)  |  86.8 ± 0.5  |  1.8  |  99.0 ± 2.0  |  99.0 ± 2.0  |  84.0 ± 5.7  |  98.0 ± 2.3  |  83.0 ± 6.0  |  47.0 ± 6.0  |  93.0 ± 3.8  |  100.0 ± 0.0\n\nMethod  |  Put in Cupboard  |  Put in Drawer  |  Put in Safe  |  Screw Bulb  |  Slide Block  |  Sort Shape  |  Stack Blocks  |  Stack Cups  |  Sweep to Dustpan  |  Turn Tap\nPerAct (Shridhar et al., 2023)  |  28.0 ± 4.4  |  51.2 ± 4.7  |  84.0 ± 3.6  |  17.6 ± 2.0  |  74.0 ± 13.0  |  16.8 ± 4.7  |  26.4 ± 3.2  |  2.4 ± 2.0  |  52.0 ± 0.0  |  88.0 ± 4.4\nRVT (Goyal et al., 2023)  |  49.6 ± 3.2  |  88.0 ± 5.7  |  91.2 ± 3.0  |  48.0 ± 5.7  |  81.6 ± 5.4  |  36.0 ± 2.5  |  28.8 ± 3.9  |  26.4 ± 8.2  |  72.0 ± 0.0  |  93.6 ± 4.1\nRVT-2 (Goyal et al., 2024)  |  66.0 ± 4.5  |  96.0 ± 0.0  |  96.0 ± 2.8  |  88.0 ± 4.9  |  92.0 ± 2.8  |  35.0 ± 7.1  |  80.0 ± 2.8  |  69.0 ± 5.9  |  100.0 ± 0.0  |  99.0 ± 1.7\nSAM-E (Zhang et al., 2024a)  |  64.0 ± 2.8  |  92.0 ± 5.7  |  95.2 ± 3.3  |  78.4 ± 3.6  |  95.2± 1.8  |  34.4 ± 6.1  |  26.4 ± 4.6  |  0.0 ± 0.0  |  100.0 ± 0.0  |  100.0 ± 0.0\nSAM2Act (Ours)  |  75.0 ± 3.8  |  99.0 ± 2.0  |  98.0 ± 2.3  |  89.0 ± 2.0  |  86.0 ± 4.0  |  64.0 ± 4.6  |  76.0 ± 8.6  |  78.0 ± 4.0  |  99.0 ± 2.0  |  96.0 ± 5.7",
+      "label": "Table 1"
+    },
+    {
+      "bid": "b103",
+      "kind": "text",
+      "section": "5.1. Experimental Setup",
+      "page": 7,
+      "text": "Simulation Setup.\nAll simulated experiments were conducted in the CoppeliaSim environment via PyRep, using a 7-DoF Franka Emika Panda robot in a tabletop setting.\nObservations were captured from five RGB-D cameras—front, left shoulder, right shoulder, overhead and wrist—each at 128 px × 128 px.\nThe robot receives a keyframe specifying translation and quaternion orientation and utilizes an OMPL-based motion planner to move to the target pose."
+    },
+    {
+      "bid": "b104",
+      "kind": "text",
+      "section": "5.1. Experimental Setup",
+      "page": 7,
+      "text": "Real-robot Setup.\nWe validate SAM2Act in real-world scenarios using a Franka Emika Panda robot with a Robotiq 2F-85 gripper and a exocentric Intel RealSense D455 depth sensor (more in Appendix I).\nWe study four manipulation tasks, aligning three with RVT-2 for comparison and introducing a new memory-based task.\nWe use the software stack as in (Grotz et al., 2024).\nFor each task, we collect 10–15 demonstrations via kinesthetic teaching and scripted execution with scene and object variations.\nAs in Figure 2, we evaluate SAM2Act against RVT-2 for tasks (a)–(c) and SAM2Act+ for memory task (d).\nEach task undergoes 10 in-distribution and 10 out-of-distribution trials, including environmental perturbations, measuring total success."
+    },
+    {
+      "bid": "b105",
+      "kind": "text",
+      "section": "5.1. Experimental Setup",
+      "page": 7,
+      "text": "18 RLBench & MemoryBench Tasks.\nTo evaluate the general performance of SAM2Act and the memory capabilities of SAM2Act+, we conducted simulation experiments on two benchmarks: a subset of 18 tasks from RLBench and MemoryBench.\nRLBench is a standard multi-task manipulation benchmark, from which we selected 18 tasks well-studied in prior work.\nMemoryBench is a curated set of three tabletop manipulation tasks in CoppeliaSim that require the trained policy to have both semantic and spatial memory of past scenes and actions.\nIn both benchmarks, each task is defined by a language instruction with 2–60 variations (e.g., handling objects, locations, and colors).\nWe collected 100 demonstrations per task for training and held out 25 unseen demonstrations per task for testing.\nAll policies are evaluated four times to obtain standard deviations.\nTasks details can be found in Appendix F and Appendix G."
+    },
+    {
+      "bid": "b106",
+      "kind": "text",
+      "section": "5.1. Experimental Setup",
+      "page": 7,
+      "text": "3D Baselines.\nWe benchmark SAM2Act and SAM2Act+ against the current state-of-the-art 3D next-best-pose prediction model, RVT-2.\nRVT-2 is a multi-view robotics transformer that leverages a coarse-to-fine approach on the constructed point cloud to predict the next best action heatmap.\nWe also compare with RVT (Goyal et al., 2023), PerAct (Shridhar et al., 2023), and SAM-E (Zhang et al., 2024a)."
+    },
+    {
+      "bid": "b107",
+      "kind": "heading",
+      "section": "5.2. Performances Across 18 RLBench Tasks",
+      "page": 7,
+      "text": "5.2. Performances Across 18 RLBench Tasks"
+    },
+    {
+      "bid": "b108",
+      "kind": "text",
+      "section": "5.2. Performances Across 18 RLBench Tasks",
+      "page": 7,
+      "text": "Table 1 compares SAM2Act with prior keyframe-based 3D BC methods on the RLBench benchmark.\nOverall, SAM2Act achieves an average success rate of 86.8%±0.5, surpassing the previous best (RVT-2) by 5.4%.\nA closer look at individual tasks reveals that SAM2Act ranks first in 9 out of 18 tasks and remains highly competitive in 7 others, coming within one successful attempt or 4% of the best performance.\nThese tasks include Close Jar, Drag Stick, Meat Off Grill, Place Wine, Screw Bulb, Sweep to Dustpan, and Turn Tap.\nThe largest margin of improvement occurs in Insert Peg, where SAM2Act exceeds RVT-2 by 44% (approximately 2.1×), and in Sort Shape, where it outperforms RVT-2 by 29%.\nBoth tasks require precise manipulation, underscoring the effectiveness of SAM2Act’s multi-resolution upsampling strategy.\nThese results establish SAM2Act as a leading policy for complex 3D tasks, highlighting its ability to handle high-precision manipulations - an area where prior methods have struggled.\nAblation studies are performed on SAM2Act in Appendix E."
+    },
+    {
+      "bid": "b109",
+      "kind": "heading",
+      "section": "5.3. Semantic Generalization across Tasks",
+      "page": 7,
+      "text": "5.3. Semantic Generalization across Tasks"
+    },
+    {
+      "bid": "b110",
+      "kind": "text",
+      "section": "5.3. Semantic Generalization across Tasks",
+      "page": "7–8",
+      "text": "The results evaluated in Section 5.2 were obtained by training and testing models within the same environment.\nHowever, to truly assess generalization performance, policies must remain robust against both environmental and object-level perturbations.\nWe therefore trained SAM2Act and the baseline methods on 20 tasks from The Colosseum benchmark and tested them under 13 different perturbation categories over three runs.\nSAM2Act exhibits the smallest performance drop compared to the baselines, with an average decrease of 4.3% (standard deviation of 3.59%).\nNotably, it proves particularly robust to environmental perturbations – such as changes in lighting, table color/texture, the addition of distractors, and even camera pose – while also maintaining competitive performance under object-level perturbations (see more analysis in Section E.2)."
+    },
+    {
+      "bid": "b111",
+      "kind": "caption",
+      "section": "5.3. Semantic Generalization across Tasks",
+      "page": 8,
+      "text": "Table 2.\nThe Colosseum results.\nTask-average success rate percentage change for SAM2Act and other baselines across 13 perturbation factors from The Colosseum, relative to evaluations without perturbations.\nResults of 3 evaluations are reported for all models.\nOur approach, SAM2Act, demonstrates the lowest average percentage change across all perturbations, with a minimal drop of -4.3±3.6%, highlighting its robustness in handling various environmental and object-level perturbations.\nThe full result table is shown in Appendix D.",
+      "label": "Table 2"
+    },
+    {
+      "bid": "b112",
+      "kind": "table",
+      "section": "5.3. Semantic Generalization across Tasks",
+      "page": 8,
+      "text": "Method  |  Average ↑  |  MO-Color ↑  |  RO-Color ↑  |  MO-Texture ↑  |  RO-Texture ↑  |  MO-Size ↑  |  RO-Size ↑\nRVT-2 (Goyal et al., 2024)  |  -19.5±2.8  |  -20.7±1.0  |  -11.8±0.8  |  -13.3±4.6  |  -11.4±3.7  |  -13.2±3.1  |  -17.7±0.1\nSAM2Act (SAM2 →SAM)  |  -20.7±1.2  |  -26.1±0.7  |  -15.7±2.9  |  -15.0±3.3  |  -16.5±6.2  |  -18.7±1.9  |  -19.8±1.3\nSAM2Act (w/o Multi-res Input)  |  -19.1±4.5  |  -15.5±6.4  |  -13.5±4.6  |  -20.4±0.5  |  -16.6±6.1  |  -21.3±7.5  |  -12.6±7.5\nSAM2Act (Ours)  |  -4.3±3.6  |  -1.1±2.5  |  -0.7±7.2  |  -3.3±2.4  |  24.72±6.1  |  -15.9±5.0  |  0.9±6.8\n\nMethod  |  Light Color ↑  |  Table Color ↑  |  Table Texture ↑  |  Distractor ↑  |  Background Texture ↑  |  Camera Pose ↑  |  All Perturbations ↑\nRVT-2 (Goyal et al., 2024)  |  -15.6±1.3  |  -26.5±4.4  |  -14.6±4.4  |  -4.9±5.3  |  -4.4±4.0  |  -19.5±2.8  |  -77.9±1.7\nSAM2Act (SAM2 →SAM)  |  -16.3±1.2  |  -23.5±5.3  |  -12.3±3.1  |  0.6±2.9  |  -5.4±3.2  |  -20.7±1.2  |  -79.5±2.5\nSAM2Act (w/o Multi-res Input)  |  -7.2±3.6  |  -18.3±6.1  |  -17.5±3.3  |  -4.6±3.5  |  -5.7±3.5  |  -19.1±4.5  |  -73.8 ±2.2\nSAM2Act (Ours)  |  4.5±4.4  |  1.1±2.5  |  -3.7±5.2  |  1.7±1.7  |  -1.5±2.7  |  -4.3±3.6  |  -58.3±4.4",
+      "label": "Table 2"
+    },
+    {
+      "bid": "b113",
+      "kind": "heading",
+      "section": "5.4. Performance on MemoryBench",
+      "page": 8,
+      "text": "5.4. Performance on MemoryBench"
+    },
+    {
+      "bid": "b114",
+      "kind": "text",
+      "section": "5.4. Performance on MemoryBench",
+      "page": 8,
+      "text": "In Table 3, we evaluate SAM2Act+ against SoTA 3D BC model, RVT-2 on MemoryBench, training all models in a single-task setting to isolate memory-related challenges (e.g., opening the wrong drawer rather than unrelated mid-task failures).\nThis setup ensures that performance differences stem from memory capabilities.\nFor a random agent, the expected success rates are determined by the number of possible choices per task: 33% for reopen drawer (three drawers), 25% for put block back (four patches), and 50% for rearrange block (two blocks).\nHowever, variations in task complexity, fixed training data, and imbalanced task distributions lead to slight deviations from these baselines.\nOur proposed memory-based model, SAM2Act+, demonstrates a strong understanding of spatial memory, achieving an average success rate of 94.3% across all tasks.\nIt outperforms SAM2Act (without memory) by a huge margin of 39.3% on MemoryBench, highlighting the significant impact of explicit memory modeling."
+    },
+    {
+      "bid": "b115",
+      "kind": "caption",
+      "section": "5.4. Performance on MemoryBench",
+      "page": 8,
+      "text": "Table 3.\nPerformance on MemoryBench.\nWe report the success rates for the three spatial memory tasks in MemoryBench.\nOur method, SAM2Act+, significantly outperforms all baseline methods that lack an explicit memory mechanism, achieving an average improvement of 37.6% across all three tasks.\nNote that there is an update with MemoryBench, see more in Appendix H.",
+      "label": "Table 3"
+    },
+    {
+      "bid": "b116",
+      "kind": "table",
+      "section": "5.4. Performance on MemoryBench",
+      "page": 8,
+      "text": "Methods / Tasks  |  Avg. Success ↑  |  (a) Reopen Drawer  |  (b) Put Block Back  |  (c) Rearrange Block\nRVT-2  |  54.0 ± 5.3  |  60.0 ± 0.0  |  50.0 ± 2.3  |  52.0 ± 3.3\nSAM2Act (Ours)  |  55.0 ± 24.3  |  48.0 ± 0.0  |  35.0 ± 3.8  |  82.0 ± 2.3\nSAM2Act+ (Ours)  |  94.3 ± 9.0  |  84.0 ± 0.0  |  100.0 ± 0.0  |  99.0 ± 2.0",
+      "label": "Table 3"
+    },
+    {
+      "bid": "b117",
+      "kind": "heading",
+      "section": "5.5. Real-robot Evaluations",
+      "page": 8,
+      "text": "5.5. Real-robot Evaluations"
+    },
+    {
+      "bid": "b118",
+      "kind": "text",
+      "section": "5.5. Real-robot Evaluations",
+      "page": 8,
+      "text": "Table 4 presents our real-world experiment results, where our method achieves a 75% task success rate, compared to 43% for RVT-2.\nSAM2Act significantly outperforms the baseline in high-precision tasks (60% vs 0%).\nIt excels in memory-based tasks, such as (d) Push the same button, which requires recalling the button’s previous location.\nHere, SAM2Act achieves 70% success, while RVT-2, relying on random guessing, scores 40%.\nWe also test models’ generalization against perturbations like lighting changes, distractors, and position variations.\nAdditional details are in the Appendix I, with real-world rollout videos available on our project website."
+    },
+    {
+      "bid": "b119",
+      "kind": "caption",
+      "section": "5.5. Real-robot Evaluations",
+      "page": 8,
+      "text": "Table 4.\nReal-world results.\nWe compare RVT2 against SAM2Act for the first three tasks and SAM2Act+ on the last real-world tasks (indicated with *), evaluating performance both in-distribution and out-of-distribution during test time.",
+      "label": "Table 4"
+    },
+    {
+      "bid": "b120",
+      "kind": "table",
+      "section": "5.5. Real-robot Evaluations",
+      "page": 8,
+      "text": "Task  |  In-Distribution / RVT-2  |  In-Distribution / SAM2Act  |  Out-Distribution / RVT-2  |  Out-Distribution / SAM2Act\n(a) turn on the lamp  |  0/10  |  6/10  |  0/10  |  6/10\n(b) push button sequence  |  4/10  |  9/10  |  1/10  |  9/10\n(c) stack cubes  |  8/10  |  8/10  |  3/10  |  3/10\n(d) push the same button *  |  4/10  |  7/10  |  2/10  |  6/10",
+      "label": "Table 4"
+    },
+    {
+      "bid": "b121",
+      "kind": "heading",
+      "section": "6. Conclusion & Limitation",
+      "page": 8,
+      "text": "6. Conclusion & Limitation"
+    },
+    {
+      "bid": "b122",
+      "kind": "text",
+      "section": "6. Conclusion & Limitation",
+      "page": 8,
+      "text": "We introduce SAM2Act, a multi-view, language-conditioned behavior cloning policy for 6-DoF 3D manipulation, enabling high-precision manipulations while generalizing effectively to unseen perturbations.\nBuilding on this foundation, we propose SAM2Act+, a memory-based multi-view language-conditioned robotic transformer-based policy that equips the agent with spatial memory awareness, allowing it to solve spatial memory-based tasks.\nWhile both SAM2Act and SAM2Act+ achieve SOTA performance across multiple benchmarks, challenges remain in extending them to dexterous continuous control.\nAdditionally, SAM2Act+ relies on a fixed memory window length, which differs from task to task, limiting its adaptability to tasks of varying length.\nDespite these challenges, we believe SAM2Act+ is an important step towards memory-based generalist manipulation policies."
+    },
+    {
+      "bid": "b123",
+      "kind": "heading",
+      "section": "Acknowledgements",
+      "page": 9,
+      "text": "Acknowledgements"
+    },
+    {
+      "bid": "b124",
+      "kind": "text",
+      "section": "Acknowledgements",
+      "page": 9,
+      "text": "Jiafei Duan is supported by the Agency for Science, Technology and Research (A*STAR) National Science Fellowship.\nWilbert Pumacay is supported by grant 234-2015-FONDECYT from Cienciactiva of the National Council for Science, Technology and Technological Innovation (CONCYTEC-PERU).\nThis project is partially supported by Amazon Science.\nWe would also like to thank Winson Han from the Allen Institute for Artificial Intelligence for helping with the figure and icon design, and Jieyu Zhang from the University of Washington for assisting with the design of the model architecture and training pipeline."
+    },
+    {
+      "bid": "b125",
+      "kind": "heading",
+      "section": "Impact Statement",
+      "page": 9,
+      "text": "Impact Statement"
+    },
+    {
+      "bid": "b126",
+      "kind": "text",
+      "section": "Impact Statement",
+      "page": 9,
+      "text": "This paper presents a novel model architecture for robotic manipulation, integrating a visual foundation model with a memory-based design.\nOur approach has the potential to enable general-purpose household robots capable of assisting with daily tasks, contributing to broader societal benefits.\nWe do not anticipate any direct ethical or societal concerns arising from this work."
+    },
+    {
+      "bid": "b127",
+      "kind": "heading",
+      "section": "References",
+      "page": 9,
+      "text": "References"
+    },
+    {
+      "bid": "b128",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Bowman, S.\nL., Atanasov, N., Daniilidis, K., and Pappas, G.\nJ.\nProbabilistic data association for semantic slam.\nIn 2017 IEEE international conference on robotics and automation (ICRA), pp. 1722–1729.\nIEEE, 2017."
+    },
+    {
+      "bid": "b129",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Brohan, A., Brown, N., Carbajal, J., Chebotar, Y., Dabis, J., Finn, C., Gopalakrishnan, K., Hausman, K., Herzog, A., Hsu, J., et al.\nRt-1: Robotics transformer for real-world control at scale. arXiv preprint arXiv:2212.06817, 2022."
+    },
+    {
+      "bid": "b130",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Chaplot, D.\nS., Gandhi, D.\nP., Gupta, A., and Salakhutdinov, R.\nR.\nObject goal navigation using goal-oriented semantic exploration.\nAdvances in Neural Information Processing Systems, 33:4247–4258, 2020."
+    },
+    {
+      "bid": "b131",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Chen, S., Garcia, R., Schmid, C., and Laptev, I.\nPolarnet: 3d point clouds for language-guided robotic manipulation. arXiv preprint arXiv:2309.15596, 2023."
+    },
+    {
+      "bid": "b132",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Chi, C., Xu, Z., Feng, S., Cousineau, E., Du, Y., Burchfiel, B., Tedrake, R., and Song, S.\nDiffusion policy: Visuomotor policy learning via action diffusion.\nThe International Journal of Robotics Research, pp. 02783649241273668, 2023."
+    },
+    {
+      "bid": "b133",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Dao, T.\nFlashattention-2: Faster attention with better parallelism and work partitioning.\nArXiv, abs/2307.08691, 2023.\nURL https://api.semanticscholar.org/CorpusID:259936734."
+    },
+    {
+      "bid": "b134",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Dasari, S., Srirama, M.\nK., Jain, U., and Gupta, A.\nAn unbiased look at datasets for visuo-motor pre-training.\nIn Conference on Robot Learning, pp. 1183–1198.\nPMLR, 2023."
+    },
+    {
+      "bid": "b135",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Duan, J., Yuan, W., Pumacay, W., Wang, Y.\nR., Ehsani, K., Fox, D., and Krishna, R.\nManipulate-anything: Automating real-world robots using vision-language models. arXiv preprint arXiv:2406.18915, 2024."
+    },
+    {
+      "bid": "b136",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Garcia, R., Chen, S., and Schmid, C.\nTowards generalizable vision-language robotic manipulation: A benchmark and llm-guided 3d policy.\nArXiv, abs/2410.01345, 2024.\nURL https://api.semanticscholar.org/CorpusID:273025962."
+    },
+    {
+      "bid": "b137",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Gervet, T., Xian, Z., Gkanatsios, N., and Fragkiadaki, K.\nAct3d: Infinite resolution action detection transformer for robotic manipulation. arXiv preprint arXiv:2306.17817, 2023."
+    },
+    {
+      "bid": "b138",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Goyal, A., Xu, J., Guo, Y., Blukis, V., Chao, Y.-W., and Fox, D.\nRvt: Robotic view transformer for 3d object manipulation.\nIn Conference on Robot Learning, pp. 694–710.\nPMLR, 2023."
+    },
+    {
+      "bid": "b139",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Goyal, A., Blukis, V., Xu, J., Guo, Y., Chao, Y.-W., and Fox, D.\nRvt-2: Learning precise manipulation from few demonstrations. arXiv preprint arXiv:2406.08545, 2024."
+    },
+    {
+      "bid": "b140",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Grotz, M., Shridhar, M., Chao, Y.-W., Asfour, T., and Fox, D.\nPeract2: Benchmarking and learning for robotic bimanual manipulation tasks.\nIn CoRL 2024 Workshop on Whole-body Control and Bimanual Manipulation: Applications in Humanoids and Beyond, 2024.\nURL https://openreview.net/forum?id=nIU0ZFmptX."
+    },
+    {
+      "bid": "b141",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Guhur, P.-L., Chen, S., Pinel, R.\nG., Tapaswi, M., Laptev, I., and Schmid, C.\nInstruction-driven history-aware policies for robotic manipulations.\nArXiv, abs/2209.04899, 2022.\nURL https://api.semanticscholar.org/CorpusID:252200013."
+    },
+    {
+      "bid": "b142",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Henry, P., Krainin, M., Herbst, E., Ren, X., and Fox, D.\nRgb-d mapping: Using kinect-style depth cameras for dense 3d modeling of indoor environments.\nThe international journal of Robotics Research, 31(5):647–663, 2012."
+    },
+    {
+      "bid": "b143",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Heo, B., Park, S., Han, D., and Yun, S.\nRotary position embedding for vision transformer.\nIn European Conference on Computer Vision, 2024.\nURL https://api.semanticscholar.org/CorpusID:268536717."
+    },
+    {
+      "bid": "b144",
+      "kind": "text",
+      "section": "References",
+      "page": 9,
+      "text": "Hu, E.\nJ., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., and Chen, W.\nLora: Low-rank adaptation of large language models. arXiv preprint arXiv:2106.09685, 2021."
+    },
+    {
+      "bid": "b145",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Huang, H., Lin, F., Hu, Y., Wang, S., and Gao, Y.\nCopa: General robotic manipulation through spatial constraints of parts with foundation models. arXiv preprint arXiv:2403.08248, 2024."
+    },
+    {
+      "bid": "b146",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Huang, W., Wang, C., Zhang, R., Li, Y., Wu, J., and Fei-Fei, L.\nVoxposer: Composable 3d value maps for robotic manipulation with language models. arXiv preprint arXiv:2307.05973, 2023."
+    },
+    {
+      "bid": "b147",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "James, S. and Abbeel, P.\nCoarse-to-fine q-attention with learned path ranking. arXiv preprint arXiv:2204.01571, 2022."
+    },
+    {
+      "bid": "b148",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "James, S., Ma, Z., Arrojo, D.\nR., and Davison, A.\nJ.\nRlbench: The robot learning benchmark & learning environment.\nIEEE Robotics and Automation Letters, 5(2):3019–3026, 2020."
+    },
+    {
+      "bid": "b149",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "James, S., Wada, K., Laidlow, T., and Davison, A.\nJ.\nCoarse-to-fine q-attention: Efficient learning for visual robotic manipulation via discretisation. 2022 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), pp. 13729–13738, 2021.\nURL https://api.semanticscholar.org/CorpusID:235606348."
+    },
+    {
+      "bid": "b150",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Jang, E., Irpan, A., Khansari, M., Kappler, D., Ebert, F., Lynch, C., Levine, S., and Finn, C.\nBc-z: Zero-shot task generalization with robotic imitation learning.\nArXiv, abs/2202.02005, 2022.\nURL https://api.semanticscholar.org/CorpusID:237257594."
+    },
+    {
+      "bid": "b151",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Jockel, S., Weser, M., Westhoff, D., and Zhang, J.\nTowards an episodic memory for cognitive robots.\nIn Proc. of 6th Cognitive Robotics workshop at 18th European Conf. on Artificial Intelligence (ECAI), pp. 68–74.\nCiteseer, 2008."
+    },
+    {
+      "bid": "b152",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Ke, T.-W., Gkanatsios, N., and Fragkiadaki, K. 3d diffuser actor: Policy diffusion with 3d scene representations.\nArXiv, abs/2402.10885, 2024.\nURL https://api.semanticscholar.org/CorpusID:267740176."
+    },
+    {
+      "bid": "b153",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Kerbl, B., Kopanas, G., Leimkühler, T., and Drettakis, G. 3d gaussian splatting for real-time radiance field rendering.\nACM Trans.\nGraph., 42(4):139–1, 2023."
+    },
+    {
+      "bid": "b154",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Kirillov, A., Mintun, E., Ravi, N., Mao, H., Rolland, C., Gustafson, L., Xiao, T., Whitehead, S., Berg, A.\nC., Lo, W.-Y., Dollár, P., and Girshick, R.\nB.\nSegment anything. 2023 IEEE/CVF International Conference on Computer Vision (ICCV), pp. 3992–4003, 2023.\nURL https://api.semanticscholar.org/CorpusID:257952310."
+    },
+    {
+      "bid": "b155",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Langley, P.\nCrafting papers on machine learning.\nIn Langley, P. (ed.), Proceedings of the 17th International Conference on Machine Learning (ICML 2000), pp. 1207–1216, Stanford, CA, 2000.\nMorgan Kaufmann."
+    },
+    {
+      "bid": "b156",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Laskin, M., Lee, K., Stooke, A., Pinto, L., Abbeel, P., and Srinivas, A.\nReinforcement learning with augmented data.\nAdvances in neural information processing systems, 33: 19884–19895, 2020a."
+    },
+    {
+      "bid": "b157",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Laskin, M., Srinivas, A., and Abbeel, P.\nCurl: Contrastive unsupervised representations for reinforcement learning.\nIn International conference on machine learning, pp. 5639–5650.\nPMLR, 2020b."
+    },
+    {
+      "bid": "b158",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Lauri, M., Hsu, D., and Pajarinen, J.\nPartially observable markov decision processes in robotics: A survey.\nIEEE Transactions on Robotics, 39(1):21–40, 2022."
+    },
+    {
+      "bid": "b159",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Liu, P., Guo, Z., Warke, M., Chintala, S., Paxton, C., Shafiullah, N.\nM.\nM., and Pinto, L.\nDynamem: Online dynamic spatio-semantic memory for open world mobile manipulation. arXiv preprint arXiv:2411.04999, 2024."
+    },
+    {
+      "bid": "b160",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Ma, Y.\nJ., Sodhani, S., Jayaraman, D., Bastani, O., Kumar, V., and Zhang, A.\nVip: Towards universal visual reward and representation via value-implicit pre-training. arXiv preprint arXiv:2210.00030, 2022."
+    },
+    {
+      "bid": "b161",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Majumdar, A., Yadav, K., Arnaud, S., Ma, J., Chen, C., Silwal, S., Jain, A., Berges, V.-P., Wu, T., Vakil, J., et al.\nWhere are we in the search for an artificial visual cortex for embodied intelligence?\nAdvances in Neural Information Processing Systems, 36:655–677, 2023."
+    },
+    {
+      "bid": "b162",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Nair, S., Rajeswaran, A., Kumar, V., Finn, C., and Gupta, A.\nR3m: A universal visual representation for robot manipulation. arXiv preprint arXiv:2203.12601, 2022."
+    },
+    {
+      "bid": "b163",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Oquab, M., Darcet, T., Moutakanni, T., Vo, H.\nQ., Szafraniec, M., Khalidov, V., Fernandez, P., Haziza, D., Massa, F., El-Nouby, A., Assran, M., Ballas, N., Galuba, W., Howes, R., Huang, P.-Y.\nB., Li, S.-W., Misra, I., Rabbat, M.\nG., Sharma, V., Synnaeve, G., Xu, H., Jégou, H., Mairal, J., Labatut, P., Joulin, A., and Bojanowski, P.\nDinov2: Learning robust visual features without supervision.\nArXiv, abs/2304.07193, 2023.\nURL https://api.semanticscholar.org/CorpusID:258170077."
+    },
+    {
+      "bid": "b164",
+      "kind": "text",
+      "section": "References",
+      "page": 10,
+      "text": "Peller-Konrad, F., Kartmann, R., Dreher, C.\nR., Meixner, A., Reister, F., Grotz, M., and Asfour, T.\nA memory system of a robot cognitive architecture and its implementation in armarx.\nRobotics and Autonomous Systems, 164:104415, 2023."
+    },
+    {
+      "bid": "b165",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Pumacay, W., Singh, I., Duan, J., Krishna, R., Thomason, J., and Fox, D.\nThe colosseum: A benchmark for evaluating generalization for robotic manipulation. arXiv preprint arXiv:2402.08191, 2024."
+    },
+    {
+      "bid": "b166",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Radford, A., Kim, J.\nW., Hallacy, C., Ramesh, A., Goh, G., Agarwal, S., Sastry, G., Askell, A., Mishkin, P., Clark, J., Krueger, G., and Sutskever, I.\nLearning transferable visual models from natural language supervision.\nIn International Conference on Machine Learning, 2021.\nURL https://api.semanticscholar.org/CorpusID:231591445."
+    },
+    {
+      "bid": "b167",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Ravi, N., Gabeur, V., Hu, Y.-T., Hu, R., Ryali, C., Ma, T., Khedr, H., Rädle, R., Rolland, C., Gustafson, L., et al.\nSam 2: Segment anything in images and videos. arXiv preprint arXiv:2408.00714, 2024."
+    },
+    {
+      "bid": "b168",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Shah, R. and Kumar, V.\nRrl: Resnet as representation for reinforcement learning. arXiv preprint arXiv:2107.03380, 2021."
+    },
+    {
+      "bid": "b169",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Shang, J., Schmeckpeper, K., May, B.\nB., Minniti, M.\nV., Kelestemur, T., Watkins, D., and Herlant, L.\nTheia: Distilling diverse vision foundation models for robot learning. arXiv preprint arXiv:2407.20179, 2024."
+    },
+    {
+      "bid": "b170",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Shorinwa, O., Tucker, J., Smith, A., Swann, A., Chen, T., Firoozi, R., Kennedy, M.\nD., and Schwager, M.\nSplatmover: Multi-stage, open-vocabulary robotic manipulation via editable gaussian splatting.\nIn 8th Annual Conference on Robot Learning, 2024."
+    },
+    {
+      "bid": "b171",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Shridhar, M., Manuelli, L., and Fox, D.\nCliport: What and where pathways for robotic manipulation.\nIn Conference on robot learning, pp. 894–906.\nPMLR, 2022."
+    },
+    {
+      "bid": "b172",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Shridhar, M., Manuelli, L., and Fox, D.\nPerceiver-actor: A multi-task transformer for robotic manipulation.\nIn Conference on Robot Learning, pp. 785–799.\nPMLR, 2023."
+    },
+    {
+      "bid": "b173",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Smith, L. and Gasser, M.\nThe development of embodied cognition: Six lessons from babies.\nArtificial life, 11(1-2): 13–29, 2005."
+    },
+    {
+      "bid": "b174",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Su, J., Lu, Y., Pan, S., Wen, B., and Liu, Y.\nRoformer: Enhanced transformer with rotary position embedding.\nArXiv, abs/2104.09864, 2021.\nURL https://api.semanticscholar.org/CorpusID:233307138."
+    },
+    {
+      "bid": "b175",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Wang, C., Luo, X., Ross, K., and Li, D.\nVrl3: A data-driven framework for visual deep reinforcement learning.\nAdvances in Neural Information Processing Systems, 35: 32974–32988, 2022a."
+    },
+    {
+      "bid": "b176",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Wang, D., Walters, R., Zhu, X., and Platt, R.\nEquivariant q learning in spatial action spaces.\nIn Conference on Robot Learning, pp. 1713–1723.\nPMLR, 2022b."
+    },
+    {
+      "bid": "b177",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Xian, Z., Gkanatsios, N., Gervet, T., Ke, T.-W., and Fragkiadaki, K.\nChaineddiffuser: Unifying trajectory diffusion and keypose prediction for robotic manipulation.\nIn 7th Annual Conference on Robot Learning, 2023."
+    },
+    {
+      "bid": "b178",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Yang, L., Kang, B., Huang, Z., Zhao, Z., Xu, X., Feng, J., and Zhao, H.\nDepth anything v2.\nArXiv, abs/2406.09414, 2024.\nURL https://api.semanticscholar.org/CorpusID:270440448."
+    },
+    {
+      "bid": "b179",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Yarats, D., Kostrikov, I., and Fergus, R.\nImage augmentation is all you need: Regularizing deep reinforcement learning from pixels.\nIn International conference on learning representations, 2021."
+    },
+    {
+      "bid": "b180",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Yuan, W., Murali, A., Mousavian, A., and Fox, D.\nM2t2: Multi-task masked transformer for object-centric pick and place. arXiv preprint arXiv:2311.00926, 2023."
+    },
+    {
+      "bid": "b181",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Zeng, A., Florence, P., Tompson, J., Welker, S., Chien, J., Attarian, M., Armstrong, T., Krasin, I., Duong, D., Sindhwani, V., et al.\nTransporter networks: Rearranging the visual world for robotic manipulation.\nIn Conference on Robot Learning, pp. 726–747.\nPMLR, 2021."
+    },
+    {
+      "bid": "b182",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Zhang, J., Bai, C., He, H., Xia, W., Wang, Z., Zhao, B., Li, X., and Li, X.\nSam-e: Leveraging visual foundation model with sequence imitation for embodied manipulation. arXiv preprint arXiv:2405.19586, 2024a."
+    },
+    {
+      "bid": "b183",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Zhang, X., Liu, Y., Chang, H., Schramm, L., and Boularias, A.\nAutoregressive action sequence learning for robotic manipulation.\nIEEE Robotics and Automation Letters, 10:4898–4905, 2024b.\nURL https://api.semanticscholar.org/CorpusID:273162644."
+    },
+    {
+      "bid": "b184",
+      "kind": "text",
+      "section": "References",
+      "page": 11,
+      "text": "Zhao, T.\nZ., Kumar, V., Levine, S., and Finn, C.\nLearning fine-grained bimanual manipulation with low-cost hardware. arXiv preprint arXiv:2304.13705, 2023."
+    },
+    {
+      "bid": "b185",
+      "kind": "heading",
+      "section": "A. Model Architecture",
+      "page": 12,
+      "text": "A. Model Architecture"
+    },
+    {
+      "bid": "b186",
+      "kind": "text",
+      "section": "A. Model Architecture",
+      "page": 12,
+      "text": "We will explain our model architecture in detail, including Multi-View Transformer, Memory Attention, Memory Encoder, and Memory Bank.\nThe multi-resolution is already explained in Section 4.1."
+    },
+    {
+      "bid": "b187",
+      "kind": "text",
+      "section": "A. Model Architecture",
+      "page": 12,
+      "text": "Multi-View Transformer.\nThe two MVTs used in the coarse and fine branches have the same architecture.\nVery similar to the MVT proposed by (Goyal et al., 2023), the input to the transformer consists of a language description of the task, virtual images of the scene point cloud, and the image embeddings (at the lowest resolution) generated by the SAM2 image encoder.\nThe text is transformed into token embeddings using the pre-trained CLIP (Radford et al., 2021) model, while the virtual images are converted into token embeddings through patchify and projection operations.\nSimilarly, the image embeddings are converted into token embeddings via a projection layer.\nFor each virtual image, tokens corresponding to the same image are processed through four attention layers.\nFinally, the processed image tokens, along with the language tokens, are jointly processed using an additional four attention layers.\nThe resulting image tokens are then used to infer the 3D action."
+    },
+    {
+      "bid": "b188",
+      "kind": "text",
+      "section": "A. Model Architecture",
+      "page": 12,
+      "text": "Memory Attention.\nAkin to the memory attention in SAM2 (Ravi et al., 2024), the purpose of this module is to condition the current observation features on both past observation features and predicted actions, specifically translation.\nNotably, features from each view are processed independently.\nWe stack four transformer blocks, with the first one taking the image embedding output of MVT from the current observation as input.\nEach block applies self-attention, followed by cross-attention to memories of past observation features and predicted actions, stored in a memory bank (described below), and ends with a multi-layer perceptron (MLP).\nFor both self- and cross-attention, we use vanilla attention operations, enabling us to leverage recent advances in efficient attention kernels (Dao, 2023).\nIn addition to sinusoidal absolute positional embeddings, 2D spatial Rotary Positional Embedding (RoPE) (Su et al., 2021; Heo et al., 2024) are incorporated in both self-attention and cross-attention layers.\nWe also reduce the dimension size from the original 256 to 128 to align with the image embedding dimension of the MVT output."
+    },
+    {
+      "bid": "b189",
+      "kind": "text",
+      "section": "A. Model Architecture",
+      "page": 12,
+      "text": "Memory Encoder.\nThe memory encoder constructs memory features by downsampling the output translation heatmap using a convolutional module and summing it element-wise with the unconditioned observation embedding from the multi-view transformer (not shown in Figure 3).\nThis is followed by lightweight convolutional layers to integrate the information.\nInstead of employing an additional image encoder, our memory encoder reuses the image embeddings produced by the MVT (not the SAM2 image encoder) and fuses them with the predicted translation information to generate memory features.\nThis design enables the memory features to leverage rich representations that incorporate language, semantic, and spatial features from multiple views, making them more suitable for encoding action memories.\nOriginally, this module was designed to encode an image embedding with multiple object masks within the same frame.\nHowever, we do not utilize this functionality.\nInstead, we encode one memory per view, where each memory is generated by encoding a single heatmap with a corresponding image embedding from each view."
+    },
+    {
+      "bid": "b190",
+      "kind": "text",
+      "section": "A. Model Architecture",
+      "page": 12,
+      "text": "Memory Bank.\nThe memory bank preserves past translation predictions associated with previous observations in the video by maintaining a FIFO queue of up to N recent memories.\nEach view has its own independent memory bank, as memories are stored and retrieved separately for different views.\nThese memories are represented as spatial feature maps.\nAdditionally, in our memory bank, the memory features are projected to a dimension of 64."
+    },
+    {
+      "bid": "b191",
+      "kind": "heading",
+      "section": "B. Training Implementation",
+      "page": 12,
+      "text": "B. Training Implementation"
+    },
+    {
+      "bid": "b192",
+      "kind": "text",
+      "section": "B. Training Implementation",
+      "page": 12,
+      "text": "All models are trained on 32 NVIDIA H100/A100 GPUs.\nIn some cases, we also train on 16 or 8 NVIDIA H100/A100 GPUs, but we ensure fairness by maintaining the same total batch size across all settings."
+    },
+    {
+      "bid": "b193",
+      "kind": "heading",
+      "section": "B.1. SAM2Act",
+      "page": 12,
+      "text": "B.1. SAM2Act"
+    },
+    {
+      "bid": "b194",
+      "kind": "text",
+      "section": "B.1. SAM2Act",
+      "page": 12,
+      "text": "We use the same way to data and demo augmentation methods and training pipeline as in RVT2 (Goyal et al., 2024) to train SAM2Act (stage 1).\nThe training hyperparameters are shown in Table 5.\nWe use this set of hyperparameters to train on RLBench and The Colosseum."
+    },
+    {
+      "bid": "b195",
+      "kind": "heading",
+      "section": "B.2. SAM2Act+",
+      "page": 12,
+      "text": "B.2. SAM2Act+"
+    },
+    {
+      "bid": "b196",
+      "kind": "text",
+      "section": "B.2. SAM2Act+",
+      "page": "12–13",
+      "text": "We use a different strategy for sampling a batch of data for training.\nPrevious sampling strategies randomly select a batch of independent observations, allowing the model to predict the next action based on each observation independently.\nHowever, for SAM2Act+, we aim for the agent to predict the next action based on both the current and past observations.\nTo achieve this, we must sample a batch of data that is spatio-temporally consistent.\nTo implement this, we randomly sample n consecutive observations from a random episode.\nThe forward pass is then performed sequentially from the first to the last observation.\nThe details of the forward pass are provided in Algorithm 1."
+    },
+    {
+      "bid": "b197",
+      "kind": "caption",
+      "section": "B.1. SAM2Act",
+      "page": 13,
+      "text": "Table 5.\nTraining Hyperparameters of SAM2Act on RLBench and The Colosseum.\nThe batch size stands for total batch size across all GPUs.\nFor the learning rate, we follow the scaling strategy used in RVT2 (Goyal et al., 2024), where the learning rate is scaled by the batch size as 1.25e −5 × bs.",
+      "label": "Table 5"
+    },
+    {
+      "bid": "b198",
+      "kind": "table",
+      "section": "B.1. SAM2Act",
+      "page": 13,
+      "text": "Hyperparameters  |  SAM2Act Training\nbatch size  |  256\nlearning rate  |  3.2e-3\noptimizer  |  LAMB\nlearning rate schedule  |  cosine decay\nweight decay  |  1e-4\nwarmup steps  |  2000\ntraining steps  |  56.25K\ntraining epochs  |  90\nLoRA rank  |  16",
+      "label": "Table 5"
+    },
+    {
+      "bid": "b199",
+      "kind": "text",
+      "section": "B.2. SAM2Act+",
+      "page": 13,
+      "text": "When adopting this new sampling method during training, one immediate effect is a significant reduction in data diversity per batch.\nThis can be detrimental, especially when dealing with tasks with numerous variations.\nWe attempted to train the standard SAM2Act model on RLBench tasks using this new sampling method, but the convergence time was excessively long.\nTo address this, we propose a new training pipeline: first, we pre-train the model using the previous sampling method, then fine-tune it with the new sampling approach.\nThis strategy effectively mitigates the issue of slow convergence, significantly reducing training time."
+    },
+    {
+      "bid": "b200",
+      "kind": "text",
+      "section": "B.2. SAM2Act+",
+      "page": 13,
+      "text": "As mentioned in Section 5.4, we train all methods on MemoryBench in a single-task setting.\nHowever, finding a training configuration that optimizes all tasks is challenging.\nTo address this, we use a universal set of hyperparameters for training but evaluate models across all epochs and select the best-performing one for evaluation.\nWe follow the same approach to determine the optimal pre-trained weights for SAM2Act before fine-tuning on SAM2Act+.\nIn addition, the window size of the memory mechanism is also decided to be different for each task in MemoryBench.\nWe keep the batch size the same as the window size during training, and thus the learning rate will be a bit different as they are related with batch size.\nThe detailed training hyperparameters are listed in Table 6."
+    },
+    {
+      "bid": "b201",
+      "kind": "caption",
+      "section": "B.2. SAM2Act+",
+      "page": 13,
+      "text": "Table 6.\nTraining Hyperparameters of SAM2Act and SAM2Act+ on MemoryBench.\nNote that the batch size refers to the total batch size across all GPUs.\nFor SAM2Act+ training on the reopen drawer task, we use a maximum window size of 8, resulting in a per-GPU batch size of 8 and a total batch size of 256.\nSimilarly, for the other two tasks, where the maximum window size is 10, the total batch size is 10 × 32 = 320 in total.\nThe learning rate follows the same scaling rule mentioned in Table 5.",
+      "label": "Table 6"
+    },
+    {
+      "bid": "b202",
+      "kind": "table",
+      "section": "B.2. SAM2Act+",
+      "page": 13,
+      "text": "Hyperparameters  |  SAM2Act Training  |  SAM2Act+ Training\nbatch size  |  256  |  256 (reopen drawer), 320 (other two)\nlearning rate  |  3.2e-3  |  3.2e-3 (reopen drawer), 4e-3 (other two)\noptimizer  |  LAMB  |  LAMB\nlearning rate schedule  |  cosine decay  |  cosine decay\nweight decay  |  1e-4  |  1e-4\nwarmup steps  |  2000  |  2000\ntraining steps  |  6.25K  |  12.5K\ntraining epochs  |  10  |  20\nLoRA rank  |  16  |  16",
+      "label": "Table 6"
+    },
+    {
+      "bid": "b203",
+      "kind": "heading",
+      "section": "C. Full Comparisons for RLBench 18 Tasks",
+      "page": 14,
+      "text": "C. Full Comparisons for RLBench 18 Tasks"
+    },
+    {
+      "bid": "b204",
+      "kind": "text",
+      "section": "C. Full Comparisons for RLBench 18 Tasks",
+      "page": 14,
+      "text": "The full comparisons of SAM2Act with existing approaches on RLBench 18 tasks are shown in Table 7."
+    },
+    {
+      "bid": "b205",
+      "kind": "caption",
+      "section": "C. Full Comparisons for RLBench 18 Tasks",
+      "page": 14,
+      "text": "Table 7.\nFull Comparisons of Multi-Task Performance on RLBench.\nWe evaluate 18 RLBench tasks (James et al., 2020), reporting success rates across all tasks among all existing approaches, not limited to 3D keyframe-based behavior cloning (BC) policies.\nWe report stats of 4 evaluations for SAM2Act.\nOur method, SAM2Act, outperforms all baselines, achieving a performance margin of 1.9% over ARP+ (Zhang et al., 2024b), the prior state-of-the-art approach.",
+      "label": "Table 7"
+    },
+    {
+      "bid": "b206",
+      "kind": "table",
+      "section": "C. Full Comparisons for RLBench 18 Tasks",
+      "page": 14,
+      "text": "Method  |  Avg. Success ↑  |  Avg. Rank ↓  |  Close Jar  |  Drag Stick  |  Insert Peg  |  Meat off Grill  |  Open Drawer  |  Place Cups  |  Place Wine  |  Push Buttons\nImage-BC (CNN) (Jang et al., 2022)  |  1.3  |  12.4  |  0.0  |  0.0  |  0.0  |  0.0  |  4.0  |  0.0  |  0.0  |  0.0\nImage-BC (ViT) (Jang et al., 2022)  |  1.3  |  12.6  |  0.0  |  0.0  |  0.0  |  0.0  |  0.0  |  0.0  |  0.0  |  0.0\nC2F-ARM-BC (James et al., 2021)  |  20.1  |  11.5  |  24.0  |  24.0  |  4.0  |  20.0  |  20.0  |  0.0  |  8.0  |  72.0\nHiveFormer (Guhur et al., 2022)  |  45.3  |  9.6  |  52.0  |  76.0  |  0.0  |  100.0  |  52.0  |  0.0  |  80.0  |  84.0\nPolarNet (Chen et al., 2023)  |  46.4  |  9.1  |  36.0  |  92.0  |  4.0  |  100.0  |  84.0  |  0.0  |  40.0  |  96.0\nPerAct (Shridhar et al., 2023)  |  49.4 ± 4.3  |  8.9  |  55.2 ± 4.7  |  89.6 ± 4.1  |  5.6 ± 4.1  |  70.4 ± 2.0  |  88.0 ± 5.7  |  2.4 ± 3.2  |  44.8 ± 7.8  |  92.8 ± 3.0\nAct3D (Gervet et al., 2023)  |  65.0  |  6.8  |  92.0  |  92.0  |  27.0  |  94.0  |  93.0  |  3.0  |  80.0  |  99.0\nRVT (Goyal et al., 2023)  |  62.9 ± 3.7  |  6.9  |  52.0 ± 2.5  |  99.2 ± 1.6  |  11.2 ± 3.0  |  88.0 ± 2.5  |  71.2 ± 6.9  |  4.0 ± 2.5  |  91.0 ± 5.2  |  100.0 ± 0.0\nRVT-2 (Goyal et al., 2024)  |  81.4 ± 3.1  |  3.7  |  100.0 ± 0.0  |  99.0 ± 1.7  |  40.0 ± 0.0  |  99.0 ± 1.7  |  74.0 ± 11.8  |  38.0 ± 4.5  |  95.0 ± 3.3  |  100.0 ± 0.0\n3D Diffuser Actor (Ke et al., 2024)  |  81.3  |  3.9  |  96.0 ± 2.5  |  100.0 ± 0.0  |  65.6 ± 4.1  |  96.8 ± 1.6  |  89.6 ± 4.1  |  24.0 ± 7.6  |  93.6 ± 4.8  |  98.4 ± 2.0\n3D-LOTUS (Garcia et al., 2024)  |  83.1  |  3.7  |  96.0 ± 0.0  |  100.0 ± 0.0  |  69.6 ± 3.6  |  98.4 ± 2.2  |  85.6 ± 7.3  |  40.8 ± 12.1  |  91.2 ± 6.6  |  100.0 ± 0.0\nARP+ (Zhang et al., 2024b)  |  84.9  |  3.2  |  95.2  |  99.2  |  78.4  |  97.6  |  92.8  |  48.8  |  96.0  |  100.0\nSAM-E (Zhang et al., 2024a)  |  70.6 ± 0.7  |  4.8  |  82.4 ± 3.6  |  100.0 ± 0.0  |  18.4 ± 4.6  |  95.2 ± 3.3  |  95.2 ± 5.2  |  0.0 ± 0.0  |  94.4 ± 4.6  |  100.0 ± 0.0\nSAM2Act (Ours)  |  86.8 ± 0.5  |  3.1  |  99.0 ± 2.0  |  99.0 ± 2.0  |  84.0 ± 5.7  |  98.0 ± 2.3  |  83.0 ± 6.0  |  47.0 ± 6.0  |  93.0 ± 3.8  |  100.0 ± 0.0\n\nMethod  |  Put in Cupboard  |  Put in Drawer  |  Put in Safe  |  Screw Bulb  |  Slide Block  |  Sort Shape  |  Stack Blocks  |  Stack Cups  |  Sweep to Dustpan  |  Turn Tap\nImage-BC (CNN) (Jang et al., 2022)  |  0.0  |  8.0  |  4.0  |  0.0  |  0.0  |  0.0  |  0.0  |  0.0  |  0.0  |  8.0\nImage-BC (ViT) (Jang et al., 2022)  |  0.0  |  0.0  |  0.0  |  0.0  |  0.0  |  0.0  |  0.0  |  0.0  |  0.0  |  16.0\nC2F-ARM-BC (James et al., 2021)  |  0.0  |  4.0  |  12.0  |  8.0  |  16.0  |  8.0  |  0.0  |  0.0  |  0.0  |  68.0\nHiveFormer (Guhur et al., 2022)  |  32.0  |  68.0  |  76.0  |  8.0  |  64.0  |  8.0  |  8.0  |  0.0  |  28.0  |  80.0\nPolarNet (Chen et al., 2023)  |  12.0  |  32.0  |  84.0  |  44.0  |  56.0  |  12.0  |  4.0  |  8.0  |  52.0  |  80.0\nPerAct (Shridhar et al., 2023)  |  28.0 ± 4.4  |  51.2 ± 4.7  |  84.0 ± 3.6  |  17.6 ± 2.0  |  74.0 ± 13.0  |  16.8 ± 4.7  |  26.4 ± 3.2  |  2.4 ± 2.0  |  52.0 ± 0.0  |  88.0 ± 4.4\nAct3D (Gervet et al., 2023)  |  51.0  |  90.0  |  95.0  |  47.0  |  93.0  |  8.0  |  12.0  |  9.0  |  92.0  |  94.0\nRVT (Goyal et al., 2023)  |  49.6 ± 3.2  |  88.0 ± 5.7  |  91.2 ± 3.0  |  48.0 ± 5.7  |  81.6 ± 5.4  |  36.0 ± 2.5  |  28.8 ± 3.9  |  26.4 ± 8.2  |  72.0 ± 0.0  |  93.6 ± 4.1\nRVT-2 (Goyal et al., 2024)  |  66.0 ± 4.5  |  96.0 ± 0.0  |  96.0 ± 2.8  |  88.0 ± 4.9  |  92.0 ± 2.8  |  35.0 ± 7.1  |  80.0 ± 2.8  |  69.0 ± 5.9  |  100.0 ± 0.0  |  99.0 ± 1.7\n3D Diffuser Actor (Ke et al., 2024)  |  85.6 ± 4.1  |  96.0 ± 3.6  |  97.6 ± 2.0  |  82.4 ± 2.0  |  97.6 ± 3.2  |  44.0 ± 4.4  |  68.3 ± 3.3  |  47.2 ± 8.5  |  84.0 ± 4.4  |  99.2 ± 1.6\n3D-LOTUS (Garcia et al., 2024)  |  78.4 ± 4.6  |  97.6 ± 3.6  |  95.2 ± 3.4  |  88.8 ± 3.4  |  99.2 ± 1.8  |  34.4 ± 4.6  |  58.4 ± 8.3  |  75.2 ± 7.7  |  96.0 ± 2.8  |  90.4 ± 4.6\nARP+ (Zhang et al., 2024b)  |  69.6  |  98.4  |  86.4  |  89.6  |  92.8  |  46.4  |  63.2  |  80.0  |  97.6  |  96.0\nSAM-E (Zhang et al., 2024a)  |  64.0 ± 2.8  |  92.0 ± 5.7  |  95.2 ± 3.3  |  78.4 ± 3.6  |  95.2 ± 1.8  |  34.4 ± 6.1  |  26.4 ± 4.6  |  0.0 ± 0.0  |  100.0 ± 0.0  |  100.0 ± 0.0\nSAM2Act (Ours)  |  75.0 ± 3.8  |  99.0 ± 2.0  |  98.0 ± 2.3  |  89.0 ± 2.0  |  86.0 ± 4.0  |  64.0 ± 4.6  |  76.0 ± 8.6  |  78.0 ± 4.0  |  99.0 ± 2.0  |  96.0 ± 5.7",
+      "label": "Table 7"
+    },
+    {
+      "bid": "b207",
+      "kind": "heading",
+      "section": "D. Full Results for The Colosseum",
+      "page": 14,
+      "text": "D. Full Results for The Colosseum"
+    },
+    {
+      "bid": "b208",
+      "kind": "text",
+      "section": "D. Full Results for The Colosseum",
+      "page": 14,
+      "text": "The full results of SAM2Act on The Colosseum are shown in Table 8."
+    },
+    {
+      "bid": "b209",
+      "kind": "caption",
+      "section": "D. Full Results for The Colosseum",
+      "page": 14,
+      "text": "Table 8.\nFull Results of SAM2Act for Various Perturbations on The Colosseum.\nMean and std of 3 evaluations are reported.",
+      "label": "Table 8"
+    },
+    {
+      "bid": "b210",
+      "kind": "table",
+      "section": "D. Full Results for The Colosseum",
+      "page": 14,
+      "text": "Task Name  |  No Variations  |  All Variations  |  MO Color  |  RO Color  |  MO Texture  |  RO Texture  |  MO Size  |  RO Size  |  Light Color  |  Table Color  |  Table Texture  |  Distractor  |  Background Texture  |  Camera Pose\nbasketball in hoop  |  100.0 ± 0.0  |  30.7 ± 2.3  |  97.3 ± 2.3  |  100.0 ± 0.0  |  97.3 ± 2.3  |  –  |  100.0 ± 0.0  |  86.7 ± 2.3  |  100.0 ± 0.0  |  100.0 ± 0.0  |  100.0 ± 0.0  |  94.7 ± 4.6  |  100.0 ± 0.0  |  100.0 ± 0.0\nclose box  |  89.3 ± 6.1  |  61.3 ± 6.1  |  85.3 ± 6.1  |  –  |  –  |  –  |  90.7 ± 6.1  |  –  |  90.7 ± 2.3  |  85.3 ± 2.3  |  81.3 ± 2.3  |  93.3 ± 4.6  |  97.3 ± 4.6  |  92.0 ± 6.9\nclose laptop lid  |  96.0 ± 0.0  |  60.0 ± 0.0  |  100.0 ± 0.0  |  –  |  –  |  –  |  93.3 ± 11.5  |  –  |  94.7 ± 4.6  |  96.0 ± 0.0  |  84.0 ± 0.0  |  93.3 ± 2.3  |  96.0 ± 0.0  |  96.0 ± 0.0\nempty dishwasher  |  0.0 ± 0.0  |  1.3 ± 2.3  |  0.0 ± 0.0  |  0.0 ± 0.0  |  –  |  0.0 ± 0.0  |  1.3 ± 2.3  |  0.0 ± 0.0  |  0.0 ± 0.0  |  0.0 ± 0.0  |  0.0 ± 0.0  |  0.0 ± 0.0  |  0.0 ± 0.0  |  0.0 ± 0.0\nget ice from fridge  |  93.3 ± 4.6  |  41.3 ± 2.3  |  92.0 ± 0.0  |  93.3 ± 2.3  |  89.3 ± 2.3  |  –  |  84.0 ± 6.9  |  81.3 ± 2.3  |  85.3 ± 9.2  |  98.7 ± 2.3  |  94.7 ± 2.3  |  93.3 ± 2.3  |  89.3 ± 2.3  |  100.0 ± 0.0\nhockey  |  16.0 ± 4.0  |  0.0 ± 0.0  |  30.7 ± 2.3  |  14.7 ± 2.3  |  –  |  9.3 ± 4.6  |  18.7 ± 4.6  |  21.3 ± 2.3  |  29.3 ± 2.3  |  52.0 ± 6.9  |  26.7 ± 4.6  |  6.7 ± 4.6  |  21.3 ± 2.3  |  40.0 ± 6.9\nmeat on grill  |  98.7 ± 2.3  |  34.7 ± 2.3  |  100.0 ± 0.0  |  100.0 ± 0.0  |  –  |  –  |  98.7 ± 2.3  |  –  |  62.7 ± 28.9  |  69.3 ± 9.2  |  76.0 ± 4.0  |  100.0 ± 0.0  |  98.7 ± 2.3  |  98.7 ± 2.3\nmove hanger  |  1.3 ± 2.3  |  12.0 ± 0.0  |  32.0 ± 0.0  |  0.0 ± 0.0  |  –  |  –  |  –  |  –  |  49.3 ± 2.3  |  64.0 ± 0.0  |  44.0 ± 6.9  |  36.0 ± 6.9  |  0.0 ± 0.0  |  37.3 ± 18.5\nwipe desk  |  0.0 ± 0.0  |  0.0 ± 0.0  |  0.0 ± 0.0  |  –  |  0.0 ± 0.0  |  –  |  0.0 ± 0.0  |  –  |  0.0 ± 0.0  |  0.0 ± 0.0  |  0.0 ± 0.0  |  0.0 ± 0.0  |  1.3 ± 2.3  |  0.0 ± 0.0\nopen drawer  |  94.7 ± 2.3  |  70.7 ± 6.1  |  96.0 ± 0.0  |  –  |  –  |  –  |  92.0 ± 0.0  |  –  |  88.0 ± 0.0  |  88.0 ± 0.0  |  100.0 ± 0.0  |  85.3 ± 2.3  |  98.7 ± 2.3  |  90.7 ± 4.6\nslide block to target  |  12.0 ± 0.0  |  29.3 ± 11.5  |  42.7 ± 4.6  |  –  |  25.3 ± 4.6  |  –  |  –  |  –  |  25.3 ± 4.6  |  40.0 ± 0.0  |  90.7 ± 2.3  |  49.3 ± 9.2  |  18.7 ± 2.3  |  24.0 ± 0.0\nreach and drag  |  65.3 ± 14.0  |  1.3 ± 2.3  |  54.7 ± 4.6  |  80.0 ± 10.6  |  51.7 ± 4.0  |  69.3 ± 2.3  |  52.0 ± 27.7  |  37.3 ± 2.3  |  76.0 ± 6.9  |  81.3 ± 12.2  |  70.7 ± 26.6  |  65.3 ± 8.3  |  70.7 ± 16.2  |  58.7 ± 16.2\nput money in safe  |  74.7 ± 2.3  |  20.0 ± 4.0  |  54.7 ± 8.3  |  52.0 ± 10.6  |  37.3 ± 2.3  |  66.7 ± 14.0  |  69.3 ± 2.3  |  –  |  73.3 ± 11.5  |  69.3 ± 2.3  |  76.0 ± 20.8  |  77.3 ± 14.0  |  50.7 ± 23.4  |  45.3 ± 18.5\nplace wine at rack location  |  98.7 ± 2.3  |  38.7 ± 4.6  |  81.3 ± 2.3  |  85.3 ± 2.3  |  –  |  96.0 ± 6.9  |  90.7 ± 4.6  |  97.3 ± 4.6  |  86.7 ± 4.6  |  88.0 ± 0.0  |  97.3 ± 4.6  |  86.7 ± 4.6  |  92.0 ± 6.9  |  69.3 ± 39.3\ninsert onto square peg  |  88.0 ± 6.9  |  46.7 ± 39.3  |  60.0 ± 4.0  |  98.7 ± 2.3  |  –  |  69.3 ± 4.6  |  58.7 ± 2.3  |  61.3 ± 6.1  |  80.0 ± 0.0  |  82.7 ± 4.6  |  64.0 ± 4.0  |  58.7 ± 2.3  |  90.7 ± 2.3  |  82.7 ± 2.3\nstack cups  |  89.3 ± 4.6  |  1.3 ± 2.3  |  88.0 ± 0.0  |  –  |  78.7 ± 2.3  |  –  |  53.3 ± 11.5  |  –  |  88.0 ± 0.0  |  61.3 ± 2.3  |  46.7 ± 2.3  |  73.3 ± 25.4  |  81.3 ± 2.3  |  84.0 ± 0.0\nturn oven on  |  96.0 ± 0.0  |  72.0 ± 0.0  |  92.0 ± 6.9  |  –  |  –  |  –  |  88.0 ± 0.0  |  –  |  89.3 ± 4.6  |  96.0 ± 0.0  |  98.7 ± 2.3  |  96.0 ± 0.0  |  96.0 ± 0.0  |  98.7 ± 2.3\nstraighten rope  |  78.7 ± 9.2  |  6.7 ± 2.3  |  65.3 ± 4.6  |  –  |  70.7 ± 4.6  |  –  |  –  |  –  |  84.0 ± 0.0  |  64.0 ± 0.0  |  61.3 ± 2.3  |  49.3 ± 2.3  |  90.7 ± 9.2  |  76.0 ± 0.0\nsetup chess  |  10.7 ± 2.3  |  0.0 ± 0.0  |  12.0 ± 0.0  |  18.7 ± 2.3  |  16.0 ± 0.0  |  –  |  26.7 ± 2.3  |  –  |  22.7 ± 2.3  |  34.7 ± 11.5  |  20.0 ± 6.9  |  22.7 ± 4.6  |  28.0 ± 6.9  |  26.7 ± 2.3\nscoop with spatula  |  92.0 ± 6.9  |  10.7 ± 2.3  |  96.0 ± 6.9  |  89.3 ± 2.3  |  88.0 ± 6.9  |  92.0 ± 6.9  |  94.7 ± 9.2  |  78.7 ± 2.3  |  78.7 ± 4.6  |  81.3 ± 4.6  |  76.0 ± 6.9  |  64.0 ± 6.9  |  96.0 ± 0.0  |  94.7 ± 4.6",
+      "label": "Table 8"
+    },
+    {
+      "bid": "b211",
+      "kind": "heading",
+      "section": "E. Ablation on SAM2Act",
+      "page": 14,
+      "text": "E. Ablation on SAM2Act"
+    },
+    {
+      "bid": "b212",
+      "kind": "heading",
+      "section": "E.1. RLBench",
+      "page": 14,
+      "text": "E.1. RLBench"
+    },
+    {
+      "bid": "b213",
+      "kind": "text",
+      "section": "E.1. RLBench",
+      "page": 14,
+      "text": "We conduct ablation experiments on the proposed SAM2Act, focusing on two key aspects: the SAM2 image Encoder and multi-resolution upsampling.\nWe evaluate the model under three different configurations:"
+    },
+    {
+      "bid": "b214",
+      "kind": "text",
+      "section": "E.1. RLBench",
+      "page": 14,
+      "text": "(i) Replacing the SAM2 image encoder with the SAM image encoder and removing the multi-resolution upsampling, as the SAM image encoder does not produce multi-resolution outputs. (ii) Replacing the multi-resolution upsampling with the original convex upsampling from RVT-2 (Goyal et al., 2024). (iii) Removing SAM2’s multi-resolution image embedding inputs to the multi-resolution upsampling while keeping the multi-resolution upsampling itself."
+    },
+    {
+      "bid": "b215",
+      "kind": "text",
+      "section": "E.1. RLBench",
+      "page": 15,
+      "text": "Note that SAM-E (Zhang et al., 2024a) proposed a 3D behavior cloning policy that integrates RVT and the SAM image encoder, along with an action-sequence policy head.\nWe attempted to extend this method to the more powerful RVT2 backbone for comparison.\nHowever, its action-sequence policy proved incompatible with the coarse-to-fine pipeline, resulting in very slow convergence under SAM-E’s training setup.\nTo ensure a fair comparison, we also extended SAM-E while keeping its original hyperparameters (notably, a LoRA rank of 4, whereas ours is 16).\nWe trained both versions and found that SAM-E’s configuration performed better.\nTherefore, we adopted their configuration and reported the results accordingly, which also applies to Section 5.3.\nFor all other ablation experiments, the training configuration are kept the same."
+    },
+    {
+      "bid": "b216",
+      "kind": "text",
+      "section": "E.1. RLBench",
+      "page": 15,
+      "text": "Ablation results on RLBench are presented in Table 9.\nAll variants of SAM2Act exhibit lower performance than the original version.\nRemoving SAM2’s multi-resolution image embedding inputs results in a 1.1% drop in the average success rate.\nReplacing the entire multi-resolution upsampling with the original convex upsampling leads to a 2.6% decrease.\nSubstituting the SAM2 image encoder with the SAM image encoder (Kirillov et al., 2023) causes a 6.0% drop compared to SAM2Act and a 3.4% drop compared to SAM2Act with the original convex upsampling, where the only differences are the image encoder and some training hyperparameters.\nIn the same setting, we further replace the SAM2 image encoder to latest image encoders, DINOv2 (Oquab et al., 2023) and Depth Anything V2 (Yang et al., 2024), while both of them show a large drop compared to the original SAM2Act.\nThese results indicate that all of our architectural innovations significantly enhance the agent’s ability across multiple manipulation tasks."
+    },
+    {
+      "bid": "b217",
+      "kind": "caption",
+      "section": "E.1. RLBench",
+      "page": 15,
+      "text": "Table 9.\nSAM2Act Abaltion Performance on RLBench.\nWe report the success rates for 18 RLBench tasks (James et al., 2020), along with the average success rate and ranking across all tasks.\nTable shows that SAM2Act outperforms all of its variations.",
+      "label": "Table 9"
+    },
+    {
+      "bid": "b218",
+      "kind": "table",
+      "section": "E.1. RLBench",
+      "page": 15,
+      "text": "Method  |  Avg. Success ↑  |  Avg. Rank ↓  |  Close Jar  |  Drag Stick  |  Insert Peg  |  Meat off Grill  |  Open Drawer  |  Place Cups  |  Place Wine  |  Push Buttons\nSAM2Act (SAM2 →SAM)  |  80.8 ± 1.9  |  3.9  |  96.0 ± 3.3  |  94.0 ± 4.0  |  28.0 ± 8.6  |  98.0 ± 2.3  |  72.0 ± 7.3  |  42.0 ± 6.9  |  95.0 ± 3.8  |  100.0 ± 0.0\nSAM2Act (SAM2 →Depth Anything V2)  |  81.1 ± 1.2  |  3.6  |  100.0 ± 0.0  |  98.0 ± 2.3  |  58.0 ± 6.9  |  99.0 ± 2.0  |  81.0 ± 3.8  |  24.0 ± 8.6  |  93.0 ± 3.8  |  96.0 ± 0.0\nSAM2Act (SAM2 →DINOv2)  |  82.2 ± 0.5  |  3.8  |  97.0 ± 2.0  |  98.0 ± 2.3  |  69.0 ± 3.8  |  99.0 ± 2.0  |  80.0 ± 3.3  |  30.0 ± 7.7  |  89.0 ± 3.8  |  96.0 ± 0.0\nSAM2Act (Original Upsampling)  |  84.2 ± 0.9  |  3.4  |  100.0 ± 0.0  |  100.0 ± 0.0  |  91.0 ± 3.8  |  99.0 ± 2.0  |  78.0 ± 9.5  |  29.0 ± 6.0  |  88.0 ± 5.7  |  96.0± 0.0\nSAM2Act (w/o Multi-res Input)  |  85.7 ± 0.3  |  2.7  |  99.0 ± 2.0  |  96.0 ± 0.0  |  86.0 ± 8.3  |  98.0 ± 2.3  |  99.0 ± 2.0  |  43.0 ±10.5  |  96.0 ± 0.0  |  100.0 ± 0.0\nSAM2Act  |  86.8 ± 0.5  |  2.3  |  99.0 ± 2.0  |  99.0 ± 2.0  |  84.0 ± 5.7  |  98.0 ± 2.3  |  83.0 ± 6.0  |  47.0 ± 6.0  |  93.0 ± 3.8  |  100.0 ± 0.0\n\nMethod  |  Put in Cupboard  |  Put in Drawer  |  Put in Safe  |  Screw Bulb  |  Slide Block  |  Sort Shape  |  Stack Blocks  |  Stack Cups  |  Sweep to Dustpan  |  Turn Tap\nSAM2Act (SAM2 →SAM)  |  72.0 ± 8.6  |  94.0 ± 2.3  |  99.0 ± 2.0  |  92.0 ± 5.7  |  97.0 ± 3.8  |  41.0 ± 3.8  |  73.0 ± 3.8  |  71.0 ± 2.0  |  96.0 ± 3.3  |  95.0 ± 2.0\nSAM2Act (SAM2 →Depth Anything V2)  |  78.0 ± 2.3  |  96.0 ± 3.8  |  95.0 ± 2.0  |  90.0 ± 2.3  |  67.0 ± 2.0  |  45.0 ± 5.0  |  60.0 ± 3.3  |  91.0 ± 2.0  |  100.0 ± 0.0  |  90.0 ± 4.0\nSAM2Act (SAM2 →DINOv2)  |  80.0 ± 3.3  |  99.0 ± 2.0  |  93.0 ± 3.8  |  89.0 ± 2.0  |  77.0 ± 2.0  |  49.0 ± 8.2  |  69.0 ± 5.0  |  79.0 ± 6.8  |  94.0 ± 2.3  |  92.0 ± 3.3\nSAM2Act (Original Upsampling)  |  69.0 ± 5.0  |  98.0 ± 2.3  |  96.0 ± 3.3  |  84.0 ± 3.3  |  99.0 ± 2.0  |  52.0 ± 3.3  |  71.0 ± 3.8  |  80.0 ± 3.3  |  99.0 ± 2.0  |  87.0 ± 6.0\nSAM2Act (w/o Multi-res Input)  |  72.0 ± 4.6  |  100.0 ± 0.0  |  96.0 ± 4.6  |  87.0 ± 2.0  |  82.0 ± 5.2  |  54.0 ± 5.2  |  74.0 ± 2.3  |  90.0 ± 6.9  |  97.0 ± 3.8  |  92.0 ± 4.6\nSAM2Act  |  75.0 ± 3.8  |  99.0 ± 2.0  |  98.0 ± 2.3  |  89.0 ± 2.0  |  86.0 ± 4.0  |  64.0 ± 4.6  |  76.0 ± 8.6  |  78.0 ± 4.0  |  99.0 ± 2.0  |  96.0 ± 5.7",
+      "label": "Table 9"
+    },
+    {
+      "bid": "b219",
+      "kind": "heading",
+      "section": "E.2. The Colosseum",
+      "page": 15,
+      "text": "E.2. The Colosseum"
+    },
+    {
+      "bid": "b220",
+      "kind": "text",
+      "section": "E.2. The Colosseum",
+      "page": 15,
+      "text": "We also conducted the same ablation experiments on The Colosseum generalization benchmark, as shown in Table 2.\nThe experimental setup remains the same as in Table 9, except that we did not test the variant of SAM2Act with the original convex upsampling.\nThe results in Table 9 show that removing SAM2’s multi-resolution image embedding inputs leads to a 14.8% drop in performance, representing a relative decrease of 344.2%.\nThis highlights the effectiveness of SAM2’s multi-resolution image embeddings in providing robust visual representations, significantly enhancing SAM2Act’s generalization ability."
+    },
+    {
+      "bid": "b221",
+      "kind": "heading",
+      "section": "F. RLBench Tasks",
+      "page": 15,
+      "text": "F. RLBench Tasks"
+    },
+    {
+      "bid": "b222",
+      "kind": "text",
+      "section": "F. RLBench Tasks",
+      "page": 15,
+      "text": "We follow the multi-task, multi-variation simulated experiment setup of PerAct (Shridhar et al., 2023), RVT (Goyal et al., 2023), and RVT-2 (Goyal et al., 2024), using 18 RLBench tasks with 249 unique variations in object placement, color, size, category, count, and shape.\nA summary of the 18 RLBench tasks is provided in Table 10.\nFor a more detailed description of each task, please refer to PerAct (Shridhar et al., 2023)."
+    },
+    {
+      "bid": "b223",
+      "kind": "heading",
+      "section": "G. MemoryBench Tasks",
+      "page": 15,
+      "text": "G. MemoryBench Tasks"
+    },
+    {
+      "bid": "b224",
+      "kind": "text",
+      "section": "G. MemoryBench Tasks",
+      "page": 15,
+      "text": "In the following we provide details of the MemoryBench tasks."
+    },
+    {
+      "bid": "b225",
+      "kind": "heading",
+      "section": "G. MemoryBench Tasks / (a) Reopen drawer",
+      "page": 15,
+      "text": "(a) Reopen drawer"
+    },
+    {
+      "bid": "b226",
+      "kind": "text",
+      "section": "G. MemoryBench Tasks / (a) Reopen drawer",
+      "page": 15,
+      "text": "Task Description: The robot is instructed remember the drawer slot that was initially opened, and closed it and then press the button on the table, before finding back the previously opened drawer to re-open it."
+    },
+    {
+      "bid": "b227",
+      "kind": "caption",
+      "section": "F. RLBench Tasks",
+      "page": 16,
+      "text": "Table 10.\nThe 18 RLBench Tasks for Multi-task Experiment.\nWe report on language template, the average number of extracted keyframes, the task variations, and the variation type.",
+      "label": "Table 10"
+    },
+    {
+      "bid": "b228",
+      "kind": "table",
+      "section": "F. RLBench Tasks",
+      "page": 16,
+      "text": "Task name  |  Language Template  |  Avg. Keyframes  |  #of Variations  |  Variation Type\nput in drawer  |  “put the item in the ___ drawer”  |  12.0  |  3  |  placement\nreach and drag  |  “use the stick to drag the cube onto the ___ target”  |  6.0  |  20  |  color\nturn tap  |  “turn ___ tap”  |  2.0  |  2  |  placement\nslide to target  |  “slide the block to ___ target”  |  4.7  |  4  |  color\nopen drawer  |  “open the ___ drawer”  |  3.0  |  3  |  placement\nput in cupboard  |  “put the ___ in the cupboard”  |  5.0  |  9  |  category\nplace in shape sorter  |  “put the ___ in the shape sorter”  |  5.0  |  5  |  shape\nput money in safe  |  “put the money away in the safe on the ___ shelf”  |  5.0  |  3  |  placement\npush buttons  |  “push the ___ button, [then the ___ button]”  |  3.8  |  50  |  color\nclose jar  |  “close the ___ jar”  |  6.0  |  20  |  color\nstack block  |  “stack ___ ___ blocks”  |  14.6  |  60  |  color,count\nplace cups  |  “place ___ cups on the cup holder”  |  11.5  |  3  |  count\nplace wine at rack  |  “stack the wine bottle to the ___ of the rack”  |  5.0  |  3  |  placement\nscrew bulb  |  “screw in the ___ light bulb”  |  7.0  |  20  |  color\nsweep to dustpan  |  “sweep dirt to the ___ dustpan”  |  4.6  |  2  |  size\ninsert peg  |  “put the ring on the ___ spoke”  |  5.0  |  20  |  color\nmeat off grill  |  “take the ___ off the grill”  |  5.0  |  2  |  category\nstack cups  |  “stack the other cups on top of the ___ cup”  |  10.0  |  20  |  color",
+      "label": "Table 10"
+    },
+    {
+      "bid": "b229",
+      "kind": "text",
+      "section": "G. MemoryBench Tasks / (a) Reopen drawer",
+      "page": 16,
+      "text": "Success Metric: The task is considered successful once the initial opened drawer has been re-opened."
+    },
+    {
+      "bid": "b230",
+      "kind": "text",
+      "section": "G. MemoryBench Tasks / (a) Reopen drawer",
+      "page": 16,
+      "text": "Objects: A drawer and button."
+    },
+    {
+      "bid": "b231",
+      "kind": "text",
+      "section": "G. MemoryBench Tasks / (a) Reopen drawer",
+      "page": 16,
+      "text": "Variation Number: 3"
+    },
+    {
+      "bid": "b232",
+      "kind": "text",
+      "section": "G. MemoryBench Tasks / (a) Reopen drawer",
+      "page": 16,
+      "text": "Keyframes: 8"
+    },
+    {
+      "bid": "b233",
+      "kind": "text",
+      "section": "G. MemoryBench Tasks / (a) Reopen drawer",
+      "page": 16,
+      "text": "Language Instructions: ”Close the drawer, then reopened the previously opened drawer while pushing the button in between.”"
+    },
+    {
+      "bid": "b234",
+      "kind": "heading",
+      "section": "G. MemoryBench Tasks / (b) Put block back",
+      "page": 16,
+      "text": "(b) Put block back"
+    },
+    {
+      "bid": "b235",
+      "kind": "text",
+      "section": "G. MemoryBench Tasks / (b) Put block back",
+      "page": 16,
+      "text": "Task Description: The robot is instructed move the block the centre, then push the button, then move the block back to its initial position."
+    },
+    {
+      "bid": "b236",
+      "kind": "text",
+      "section": "G. MemoryBench Tasks / (b) Put block back",
+      "page": 16,
+      "text": "Success Metric: The task is considered successful once the initial block has been moved back to its initial pose."
+    },
+    {
+      "bid": "b237",
+      "kind": "text",
+      "section": "G. MemoryBench Tasks / (b) Put block back",
+      "page": 16,
+      "text": "Objects: Four patch, one block and one button."
+    },
+    {
+      "bid": "b238",
+      "kind": "text",
+      "section": "G. MemoryBench Tasks / (b) Put block back",
+      "page": 16,
+      "text": "Variation Number: 4"
+    },
+    {
+      "bid": "b239",
+      "kind": "text",
+      "section": "G. MemoryBench Tasks / (b) Put block back",
+      "page": 16,
+      "text": "Keyframes: 11"
+    },
+    {
+      "bid": "b240",
+      "kind": "text",
+      "section": "G. MemoryBench Tasks / (b) Put block back",
+      "page": 16,
+      "text": "Language Instructions: ””Put the block to the centre and then back to its initial position while pushing the button in between.””"
+    },
+    {
+      "bid": "b241",
+      "kind": "heading",
+      "section": "G. MemoryBench Tasks / (c) Rearrange block",
+      "page": 16,
+      "text": "(c) Rearrange block"
+    },
+    {
+      "bid": "b242",
+      "kind": "text",
+      "section": "G. MemoryBench Tasks / (c) Rearrange block",
+      "page": 16,
+      "text": "Task Description: The robot is instructed move the block in the centre to the empty patch, and then press the button, and then move the alternative block to the centre.."
+    },
+    {
+      "bid": "b243",
+      "kind": "text",
+      "section": "G. MemoryBench Tasks / (c) Rearrange block",
+      "page": 16,
+      "text": "Success Metric: The task is considered successful once the alternative block has been moved to the centre."
+    },
+    {
+      "bid": "b244",
+      "kind": "text",
+      "section": "G. MemoryBench Tasks / (c) Rearrange block",
+      "page": 16,
+      "text": "Objects: Two patch, two blocks and one button."
+    },
+    {
+      "bid": "b245",
+      "kind": "caption",
+      "section": "I. Real-world Experiments",
+      "page": 17,
+      "text": "Table 11.\nProperties of the Real-world Tasks.\nWe report on language template, the average number of extracted keyframes, the number of items that the robot can interact with, the task variations, and the variation type.",
+      "label": "Table 11"
+    },
+    {
+      "bid": "b246",
+      "kind": "table",
+      "section": "I. Real-world Experiments",
+      "page": 17,
+      "text": "Task name  |  Language template  |  # keyframes  |  # items  |  # variations  |  variation type\n(a) turn on the lamp  |  “turn on the lamp”  |  4.5  |  1  |  1  |  placement\n(b) push buttons in sequence  |  “push the red button, then the green button”  |  5  |  3  |  1  |  placement\n(c) stack cubes  |  “stack the ___ cube on the ___ cube”  |  4.0  |  5  |  3  |  category,placement\n(d) push the right button  |  “push the button closest to the blue block”  |  6  |  3  |  1  |  color,placement",
+      "label": "Table 11"
+    },
+    {
+      "bid": "b247",
+      "kind": "text",
+      "section": "G. MemoryBench Tasks / (c) Rearrange block",
+      "page": 17,
+      "text": "Variation Number: 2"
+    },
+    {
+      "bid": "b248",
+      "kind": "text",
+      "section": "G. MemoryBench Tasks / (c) Rearrange block",
+      "page": 17,
+      "text": "Keyframes: 10"
+    },
+    {
+      "bid": "b249",
+      "kind": "text",
+      "section": "G. MemoryBench Tasks / (c) Rearrange block",
+      "page": 17,
+      "text": "Language Instructions: ”Move the block not on the patch to the empty patch, then press the button, then move the block that has not been moved off the patch.”"
+    },
+    {
+      "bid": "b250",
+      "kind": "heading",
+      "section": "H. MemoryBench Update",
+      "page": 17,
+      "text": "H. MemoryBench Update"
+    },
+    {
+      "bid": "b251",
+      "kind": "text",
+      "section": "H. MemoryBench Update",
+      "page": 17,
+      "text": "We updated the reopen drawer task in MemoryBench for the following reasons.\nDuring training on the original data, we observed that the gripper often collided with the drawer handle when closing the drawer.\nTo prevent this, we introduced an additional waypoint for the closing motion, mirroring the procedure used for opening the drawer.\nConsequently, we retrained all policies specifically on this updated task.\nFurthermore, to standardize the memory window size across all three tasks, we also retrained SAM2Act+ on this task using a window size of 10, which led to improved performance.\nAll results are updated to Table 3."
+    },
+    {
+      "bid": "b252",
+      "kind": "heading",
+      "section": "I. Real-world Experiments",
+      "page": 17,
+      "text": "I. Real-world Experiments"
+    },
+    {
+      "bid": "b253",
+      "kind": "text",
+      "section": "I. Real-world Experiments",
+      "page": 17,
+      "text": "In the following we provide details of the real-world setup and tasks.\nFigure 5 illustrates the real-world setup.\nTable 11 summarizes the properties of the real-world tasks."
+    },
+    {
+      "bid": "b254",
+      "kind": "heading",
+      "section": "I. Real-world Experiments / (a) Turn on the lamp",
+      "page": 17,
+      "text": "(a) Turn on the lamp"
+    },
+    {
+      "bid": "b255",
+      "kind": "text",
+      "section": "I. Real-world Experiments / (a) Turn on the lamp",
+      "page": 17,
+      "text": "Task Description: The robot is instructed to turn on a lamp by rotating its knob."
+    },
+    {
+      "bid": "b256",
+      "kind": "text",
+      "section": "I. Real-world Experiments / (a) Turn on the lamp",
+      "page": 17,
+      "text": "Success Metric: The task is considered successful once the lamp has been turned on by rotating the knob."
+    },
+    {
+      "bid": "b257",
+      "kind": "text",
+      "section": "I. Real-world Experiments / (a) Turn on the lamp",
+      "page": 17,
+      "text": "Objects: A single lamp."
+    },
+    {
+      "bid": "b258",
+      "kind": "text",
+      "section": "I. Real-world Experiments / (a) Turn on the lamp",
+      "page": 17,
+      "text": "Coordination Challenges: High precision is required to properly rotate the knob."
+    },
+    {
+      "bid": "b259",
+      "kind": "text",
+      "section": "I. Real-world Experiments / (a) Turn on the lamp",
+      "page": 17,
+      "text": "Language Instructions: ”Turn on the lamp.”"
+    },
+    {
+      "bid": "b260",
+      "kind": "heading",
+      "section": "I. Real-world Experiments / (b) Push buttons in sequence",
+      "page": 17,
+      "text": "(b) Push buttons in sequence"
+    },
+    {
+      "bid": "b261",
+      "kind": "text",
+      "section": "I. Real-world Experiments / (b) Push buttons in sequence",
+      "page": 17,
+      "text": "Task Description: The robot must press the red button first and then the blue button."
+    },
+    {
+      "bid": "b262",
+      "kind": "text",
+      "section": "I. Real-world Experiments / (b) Push buttons in sequence",
+      "page": 17,
+      "text": "Success Metric: The task is considered successful if the buttons are pressed in the specified order: red, then blue.\nA third button is present but should remain unpressed."
+    },
+    {
+      "bid": "b263",
+      "kind": "text",
+      "section": "I. Real-world Experiments / (b) Push buttons in sequence",
+      "page": 17,
+      "text": "Objects: Three buttons in front of the robot."
+    },
+    {
+      "bid": "b264",
+      "kind": "text",
+      "section": "I. Real-world Experiments / (b) Push buttons in sequence",
+      "page": 17,
+      "text": "Coordination Challenges: Ensuring the robot presses the correct buttons in sequence without pressing the third button."
+    },
+    {
+      "bid": "b265",
+      "kind": "text",
+      "section": "I. Real-world Experiments / (b) Push buttons in sequence",
+      "page": 17,
+      "text": "Language Instructions: ”Push the red button and then the blue button.”"
+    },
+    {
+      "bid": "b266",
+      "kind": "heading",
+      "section": "I. Real-world Experiments / (c) Stack blocks",
+      "page": 17,
+      "text": "(c) Stack blocks"
+    },
+    {
+      "bid": "b267",
+      "kind": "text",
+      "section": "I. Real-world Experiments / (c) Stack blocks",
+      "page": 17,
+      "text": "Task Description: The robot must place one specified block on top of another specified block."
+    },
+    {
+      "bid": "b268",
+      "kind": "caption",
+      "section": "I. Real-world Experiments",
+      "page": 18,
+      "text": "Figure 5.\nReal-world Robot Setup.\nA Franka Panda robot with a Robotiq Gripper.\nA RealSense D455 depth sensor captures the scene.",
+      "label": "Figure 5"
+    },
+    {
+      "bid": "b269",
+      "kind": "text",
+      "section": "I. Real-world Experiments / (c) Stack blocks",
+      "page": 18,
+      "text": "Success Metric: The task is successful if the designated block is stacked on the correct target block."
+    },
+    {
+      "bid": "b270",
+      "kind": "text",
+      "section": "I. Real-world Experiments / (c) Stack blocks",
+      "page": 18,
+      "text": "Objects: Three single-colored blocks."
+    },
+    {
+      "bid": "b271",
+      "kind": "text",
+      "section": "I. Real-world Experiments / (c) Stack blocks",
+      "page": 18,
+      "text": "Coordination Challenges: Precision in picking and placing, plus correct language understanding to identify which block goes where."
+    },
+    {
+      "bid": "b272",
+      "kind": "text",
+      "section": "I. Real-world Experiments / (c) Stack blocks",
+      "page": 18,
+      "text": "Language Instructions: ”Stack the <item> block on the <item> block.”"
+    },
+    {
+      "bid": "b273",
+      "kind": "heading",
+      "section": "I. Real-world Experiments / (d) Push the same button",
+      "page": 18,
+      "text": "(d) Push the same button"
+    },
+    {
+      "bid": "b274",
+      "kind": "text",
+      "section": "I. Real-world Experiments / (d) Push the same button",
+      "page": 18,
+      "text": "Task Description: The robot must first identify and press the button closest to the blue block, then press the same button again after the block is removed."
+    },
+    {
+      "bid": "b275",
+      "kind": "text",
+      "section": "I. Real-world Experiments / (d) Push the same button",
+      "page": 18,
+      "text": "Success Metric: The task is successful if the robot presses the correct button twice.\nPressing the other button at any point results in failure."
+    },
+    {
+      "bid": "b276",
+      "kind": "text",
+      "section": "I. Real-world Experiments / (d) Push the same button",
+      "page": 18,
+      "text": "Objects: Two buttons and one blue block (marking proximity)."
+    },
+    {
+      "bid": "b277",
+      "kind": "text",
+      "section": "I. Real-world Experiments / (d) Push the same button",
+      "page": 18,
+      "text": "Coordination Challenges: After the first button press, the blue block is removed; the robot must remember the button location to press it again."
+    },
+    {
+      "bid": "b278",
+      "kind": "text",
+      "section": "I. Real-world Experiments / (d) Push the same button",
+      "page": 18,
+      "text": "Language Instructions: ”Push the button that is closest to the blue block.\nPress the same button again.”"
+    }
+  ]
+}
