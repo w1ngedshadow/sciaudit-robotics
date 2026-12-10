@@ -1,0 +1,157 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+\usepackage{fontspec}
+\setmainfont[Path=/Users/kamil/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/libreoffice-headless/libreoffice/LibreOfficeDev.app/Contents/Resources/fonts/truetype/,Extension=.ttf]{NotoSans-Regular}
+\setsansfont[Path=/Users/kamil/.cache/codex-runtimes/codex-primary-runtime/dependencies/native/libreoffice-headless/libreoffice/LibreOfficeDev.app/Contents/Resources/fonts/truetype/,Extension=.ttf]{NotoSans-Regular}
+\usepackage[english,russian]{babel}
+\usepackage{amsmath,amssymb,booktabs,array}
+\definecolor{Ink}{HTML}{152D3D}
+\definecolor{Teal}{HTML}{087F8C}
+\definecolor{Soft}{HTML}{F7F7F3}
+\definecolor{Slate}{HTML}{627581}
+\definecolor{Coral}{HTML}{C97952}
+\definecolor{Rule}{HTML}{D9E1E2}
+\setbeamercolor{normal text}{fg=Ink,bg=Soft}
+\setbeamercolor{frametitle}{fg=Ink,bg=Soft}
+\setbeamercolor{title}{fg=Ink}
+\setbeamercolor{structure}{fg=Teal}
+\setbeamercolor{itemize item}{fg=Teal}
+\setbeamercolor{alerted text}{fg=Coral}
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamersize{text margin left=11mm,text margin right=11mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{frametitle}{\vspace{3.8mm}\insertframetitle\par\vspace{1.8mm}{\color{Rule}\hrule height .35pt}\vspace{1mm}}
+\setbeamertemplate{footline}{\hbox to \paperwidth{\hspace{11mm}{\color{Slate}\scriptsize SciAudit Robotics\hfill\insertframenumber}\hspace{11mm}}\vspace{3mm}}
+\setbeamertemplate{itemize item}{\small\raisebox{.15ex}{\(\bullet\)}}
+\newcommand{\key}[1]{{\color{Teal}\bfseries #1}}
+\newcommand{\src}[1]{\par\vspace{1mm}{\fontsize{7.2}{8.4}\selectfont\color{Slate}#1\par}}
+\hypersetup{pdftitle={SciAudit Robotics: проверка утверждений},pdfauthor={Егор Горошко, Камиль Багдалов},colorlinks=true,urlcolor=Teal}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \vspace{5mm}{\color{Teal}\large SciAudit Robotics\par}
+  \vspace{4mm}{\usebeamerfont{title}Как проверять утверждения\ в статьях о роботах\par}
+  \vspace{5mm}{\color{Rule}\hrule height .6pt}\vspace{5mm}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}\key{Разработка:} LIBERO-Plus\\\key{Контроль:} SAM2Act
+    \column{.48\textwidth}\centering\fontsize{28}{32}\selectfont\bfseries\color{Teal}14\par\small утверждений
+  \end{columns}
+  \vfill\small Егор Горошко и Камиль Багдалов
+  \note{За пять минут покажем, как мы сравнили ручную проверку, обычную LLM и агента, который сначала ищет доказательства, а затем перепроверяет собственный вердикт.}
+\end{frame}
+
+\begin{frame}{Задача и экспериментальный дизайн}
+  \begin{columns}[T,onlytextwidth]
+    \column{.47\textwidth}
+      \key{Что проверяем?}
+      \begin{itemize}\item научное утверждение;
+      \item вердикт: warranted, contradicted или insufficient;
+      \item ссылки на блоки полного текста статьи.
+      \end{itemize}
+    \column{.47\textwidth}
+      \key{Две статьи}
+      \begin{itemize}\item LIBERO-Plus: 8 утверждений, настройка;
+      \item SAM2Act: 6 утверждений, контрольная оценка;
+      \item итог принимает человек после сверки с PDF.
+      \end{itemize}
+  \end{columns}
+  \vspace{5mm}\centering\key{Цель:} сравнить качество решений и доказательств, а не только совпадение слов.
+  \src{LIBERO-Plus представлен десятью полными страничными блоками; SAM2Act — 238 структурированными блоками, включая таблицы.}
+\end{frame}
+
+\begin{frame}{Три способа получить ответ}
+  \begin{enumerate}
+    \setlength{\itemsep}{4mm}
+    \item \key{Ручная разметка.} Человек читает статью, считает числа и фиксирует доказательства.
+    \item \key{Однопроходный baseline.} Модель получает утверждение и весь доступный текст статьи.
+    \item \key{Агент.} План поиска \(\rightarrow\) отбор блоков \(\rightarrow\) вердикт \(\rightarrow\) отдельная перепроверка.
+  \end{enumerate}
+  \vspace{4mm}\centering\key{Одинаковый формат:} JSON-схема, verdict, rationale и supporting\_eids.
+  \src{Запуски выполнены при temperature=0; исходные ответы и журналы сохранены в data/submission/ и logs/.}
+\end{frame}
+
+\begin{frame}{Что сделал агент}
+  \begin{center}\small
+    \begin{tabular}{@{}c c c c@{}}
+      \key{Утверждение} & $\longrightarrow$ & \key{Поиск} & $\longrightarrow$ \\
+      \multicolumn{1}{c}{числа, методы, условия} && \multicolumn{1}{c}{редкие термины и ID блоков} & \\
+      \multicolumn{4}{c}{\vspace{2mm}$\Downarrow$}\\[-1mm]
+      \multicolumn{1}{c}{\key{Черновой вердикт}} & $\longrightarrow$ & \key{Перепроверка} & \multicolumn{1}{c}{финальный JSON}
+    \end{tabular}
+  \end{center}
+  \vspace{5mm}
+  \begin{itemize}
+    \item поиск сокращает контекст до восьми кандидатов;
+    \item ссылки проверяются на принадлежность показанным блокам;
+    \item человек отдельно проверяет числа и смысл.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Главный пример: LIBERO-Plus №5}
+  \begin{columns}[T,onlytextwidth]
+    \column{.45\textwidth}
+      \key{Фраза авторов:} падение 25,3 п. п. — второе наименьшее.
+      \vspace{4mm}
+      \key{Таблица 2:} среднее для языка — 27,84 п. п.; по рангу это третье место.
+    \column{.45\textwidth}
+      \begin{center}\fontsize{26}{30}\selectfont\bfseries\color{Coral}contradicted\end{center}
+      \vspace{2mm}\centering\small Доказательства: \texttt{p004} и \texttt{p005}
+  \end{columns}
+  \vspace{6mm}\centering\key{Вывод:} поиск таблицы и пересчёт важнее механического доверия пересказу.
+  \src{После независимой проверки оба метода получили исправленную итоговую разметку.}
+\end{frame}
+
+\begin{frame}{Результаты на 14 утверждениях}
+  \begin{center}\small
+    \begin{tabular}{@{}lrr@{}}
+      \toprule
+      & \textbf{Однопроходная модель} & \textbf{Агент}\\
+      \midrule
+      Совпадение вердикта с итогом & 11/14\;(78,6\%) & 11/14\;(78,6\%)\\
+      Precision ссылок на блоки & 26/30\;(86,7\%) & 26/33\;(78,8\%)\\
+      Recall ссылок на блоки & 26/51\;(51,0\%) & 26/51\;(51,0\%)\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \vspace{5mm}\centering\key{LIBERO-Plus:} 7/8 вердиктов у каждого метода.\\
+  \key{SAM2Act:} 4/6 вердиктов у каждого метода.
+  \src{Дополнительные ссылки агента не всегда повышали precision.}
+\end{frame}
+
+\begin{frame}{Устойчивость и ограничения}
+  \begin{columns}[T,onlytextwidth]
+    \column{.47\textwidth}
+      \key{8 проверок устойчивости}
+      \begin{itemize}\item перефразировка утверждения: 6/8 вердиктов сохранились;
+      \item изменение форматирования статьи: 7/8;
+      \item полное совпадение набора ID: 5/8 и 2/8.
+      \end{itemize}
+    \column{.47\textwidth}
+      \key{Что осталось слабым}
+      \begin{itemize}\item таблицы легко выпадают из короткого контекста;
+      \item один проход может принять пересказ за доказательство;
+      \item 14 утверждений недостаточно для универсального вывода.
+      \end{itemize}
+  \end{columns}
+  \vspace{4mm}\centering\key{Практический урок:} нужны полная статья, числовая перепроверка и независимый reviewer.
+\end{frame}
+
+\begin{frame}{Вклад участников и итог}
+  \begin{columns}[T,onlytextwidth]
+    \column{.47\textwidth}\key{Камиль Багдалов}
+      \begin{itemize}\item LIBERO-Plus и 8 ручных утверждений;
+      \item загрузка статьи и лексический retrieval;
+      \item baseline и cross-check SAM2Act.
+      \end{itemize}
+    \column{.47\textwidth}\key{Егор Горошко}
+      \begin{itemize}\item SAM2Act и 6 ручных утверждений;
+      \item агент, перепроверка и validation;
+      \item независимый cross-check LIBERO-Plus.
+      \end{itemize}
+  \end{columns}
+  \vfill\begin{center}{\fontsize{24}{28}\selectfont\bfseries\color{Teal}Спасибо!}\par\vspace{2mm}Вопросы — 3 минуты\end{center}
+\end{frame}
+
+\end{document}
