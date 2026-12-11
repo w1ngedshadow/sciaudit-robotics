@@ -72,6 +72,41 @@
   \src{Запуски выполнены при temperature=0; исходные ответы и журналы сохранены в data/submission/ и logs/.}
 \end{frame}
 
+\begin{frame}{Данные и единый формат}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+      \key{LIBERO-Plus}
+      \begin{itemize}
+        \item полный текст CVPR 2026;
+        \item 10 постраничных блоков \texttt{p001--p010};
+        \item таблица 1 на странице 3, таблица 2 на странице 5;
+        \item 8 утверждений Камиля.
+      \end{itemize}
+    \column{.48\textwidth}
+      \key{SAM2Act}
+      \begin{itemize}
+        \item полный текст ICML 2025 с приложениями;
+        \item 238 блоков, включая 11 таблиц и подписи;
+        \item 6 утверждений Егора;
+        \item контрольная статья без настройки метода.
+      \end{itemize}
+  \end{columns}
+  \vspace{4mm}\centering\key{Каждая запись содержит:} instance\_id, verdict, supporting\_eids, rationale, reviewer и время проверки.
+\end{frame}
+
+\begin{frame}{Полный путь от статьи до метрики}
+  \begin{enumerate}
+    \setlength{\itemsep}{3mm}
+    \item \key{Загрузка:} проверяем PDF, SHA-256 и схему статьи.
+    \item \key{Поиск:} выделяем числа, методы и условия; ранжируем блоки по редкости терминов.
+    \item \key{Предсказание:} модель возвращает вердикт и ID доказательств в JSON.
+    \item \key{Валидация:} проверяем схему и что каждый ID действительно показан модели.
+    \item \key{Человек:} сверяет утверждение с PDF, исправляет verdict и фиксирует время.
+    \item \key{Согласование:} независимые проверки объединяются в \texttt{final\_annotations.jsonl}.
+  \end{enumerate}
+  \src{Код: \texttt{paper\_loader.py}, \texttt{retrieval.py}, \texttt{baseline.py}, \texttt{agent.py}, \texttt{validation.py}.}
+\end{frame}
+
 \begin{frame}{Что сделал агент}
   \begin{center}\small
     \begin{tabular}{@{}c c c@{}}
@@ -103,6 +138,16 @@
   \src{После независимой проверки оба метода получили исправленную итоговую разметку.}
 \end{frame}
 
+\begin{frame}{Ещё три важных исправления}
+  \begin{itemize}
+    \setlength{\itemsep}{3mm}
+    \item \key{№3:} числа подтверждены таблицей 2 на странице 5, блок \texttt{p005}; старую страницу 4 исправили.
+    \item \key{№7:} для рисунка 8 использованы 92,8\% для камеры и 79,6\% в целом, блок \texttt{p008}; 79,5\% было ошибкой исходной записи.
+    \item \key{SAM2Act №5:} таблица 4 даёт 16/40 для RVT-2, то есть 40\%, а не 43\%; итоговый вердикт — \texttt{contradicted}.
+  \end{itemize}
+  \vspace{4mm}\centering\key{Принцип:} первоначальное решение хранится отдельно от последующей человеческой правки.
+\end{frame}
+
 \begin{frame}{Результаты на 14 утверждениях}
   \begin{center}\small
     \begin{tabular}{@{}lrr@{}}
@@ -118,6 +163,26 @@
   \vspace{5mm}\centering\key{LIBERO-Plus:} 7/8 вердиктов у каждого метода.\\
   \key{SAM2Act:} 4/6 вердиктов у каждого метода.
   \src{Дополнительные ссылки агента не всегда повышали precision.}
+\end{frame}
+
+\begin{frame}{Где методы ошибались}
+  \begin{columns}[T,onlytextwidth]
+    \column{.47\textwidth}
+      \key{Однопроходная модель}
+      \begin{itemize}
+        \item чаще давала точные ссылки на найденные блоки;
+        \item могла принять авторский пересказ за проверенный расчёт;
+        \item в LIBERO-Plus №5 сначала выбрала \texttt{warranted}.
+      \end{itemize}
+    \column{.47\textwidth}
+      \key{Агент}
+      \begin{itemize}
+        \item выполнял поиск, решение и перепроверку отдельными шагами;
+        \item иногда добавлял лишние блоки и терял precision;
+        \item нашёл таблицу в №5, но первоначально дал \texttt{overclaimed}.
+      \end{itemize}
+  \end{columns}
+  \vspace{4mm}\centering\key{Человек исправил расхождение пересчётом таблицы, а не выбором более уверенного ответа.}
 \end{frame}
 
 \begin{frame}{Устойчивость и ограничения}
@@ -136,6 +201,25 @@
       \end{itemize}
   \end{columns}
   \vspace{4mm}\centering\key{Практический урок:} нужны полная статья, числовая перепроверка и независимый reviewer.
+\end{frame}
+
+\begin{frame}{Что именно проверяли на устойчивость}
+  \begin{center}\small
+    \begin{tabular}{@{}lrrr@{}}
+      \toprule
+      Изменение входа & Сохранился verdict & Совпали все ID & Точность после\\
+      \midrule
+      Перефразировка утверждения & 6/8 & 5/8 & 5/8\\
+      Форматирование статьи & 7/8 & 2/8 & 6/8\\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \vspace{4mm}
+  \begin{itemize}
+    \item для каждой версии сохранены вход, манифест, ответ и соответствующий исходный ID;
+    \item один изменившийся verdict меняет долю на 12,5 процентного пункта;
+    \item результаты показывают чувствительность поиска к форме текста и формулировке.
+  \end{itemize}
 \end{frame}
 
 \begin{frame}{Вклад участников и итог}
