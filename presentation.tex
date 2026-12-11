@@ -104,7 +104,7 @@
     \item \key{Человек:} сверяет утверждение с PDF, исправляет verdict и фиксирует время.
     \item \key{Согласование:} независимые проверки объединяются в \texttt{final\_annotations.jsonl}.
   \end{enumerate}
-  \src{Код: \texttt{paper\_loader.py}, \texttt{retrieval.py}, \texttt{baseline.py}, \texttt{agent.py}, \texttt{validation.py}.}
+  \src{Код: загрузка, поиск, baseline, агент и validation в каталоге \texttt{src/}.}
 \end{frame}
 
 \begin{frame}{Что сделал агент}
@@ -216,7 +216,7 @@
   \end{center}
   \vspace{4mm}
   \begin{itemize}
-    \item для каждой версии сохранены вход, манифест, ответ и соответствующий исходный ID;
+    \item для каждой версии сохранены вход, ответ и исходный ID;
     \item один изменившийся verdict меняет долю на 12,5 процентного пункта;
     \item результаты показывают чувствительность поиска к форме текста и формулировке.
   \end{itemize}
